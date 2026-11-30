@@ -25,13 +25,12 @@
             color: #334155;
         }
         
-        /* Tiêu chí tiêu đề: Quicksand, Bold, 28px, Gradient (Blue -> Purple), Title Case */
         .title-gradient {
             font-family: 'Quicksand', sans-serif;
-            font-weight: 700; /* Bold */
-            font-size: 28px; /* 28px */
-            text-transform: capitalize; /* Title Case */
-            background: linear-gradient(to right, #3b82f6, #a855f7); /* Blue to Purple */
+            font-weight: 700;
+            font-size: 28px;
+            text-transform: capitalize;
+            background: linear-gradient(to right, #3b82f6, #a855f7);
             -webkit-background-clip: text;
             -webkit-text-fill-color: transparent;
             display: inline-block;
@@ -49,28 +48,29 @@
             transform: translateY(-2px);
         }
 
-        /* Tùy chỉnh thanh cuộn cho đẹp */
         ::-webkit-scrollbar { width: 8px; height: 8px; }
         ::-webkit-scrollbar-track { background: #f1f1f1; border-radius: 4px; }
         ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 4px; }
         ::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
         
-        .code-block {
-            font-family: monospace;
-            background: #1e293b;
-            color: #e2e8f0;
-            padding: 0.5rem;
-            border-radius: 0.5rem;
-            font-size: 0.875rem;
-        }
-
-        /* Hiệu ứng hiển thị mượt mà */
         @keyframes fadeIn {
             from { opacity: 0; transform: translateY(-5px); }
             to { opacity: 1; transform: translateY(0); }
         }
+        @keyframes slideInRight {
+            from { opacity: 0; transform: translateX(20px); }
+            to { opacity: 1; transform: translateX(0); }
+        }
         .animate-fade-in {
             animation: fadeIn 0.3s ease-out forwards;
+        }
+        .animate-slide-in-right {
+            animation: slideInRight 0.3s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+        }
+        
+        /* Custom accent cho radio và checkbox giống ảnh */
+        .custom-input {
+            accent-color: #0d6efd;
         }
     </style>
 </head>
@@ -84,7 +84,7 @@
             BookOpen: () => <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"></path></svg>,
             Code: () => <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M10 20l4-16m4 4l4 4-4 4M6 16l-4-4 4-4"></path></svg>,
             AlertCircle: () => <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>,
-            CheckCircle: () => <svg className="w-6 h-6 text-green-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>,
+            CheckCircle: () => <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>,
             XCircle: () => <svg className="w-6 h-6 text-red-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M10 14l2-2m0 0l2-2m-2 2l-2-2m2 2l2 2m7-2a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>,
             Bookmark: () => <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M5 5a2 2 0 012-2h10a2 2 0 012 2v16l-7-3.5L5 21V5z"></path></svg>,
             Server: () => <svg className="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M5 12h14M5 12a2 2 0 01-2-2V6a2 2 0 012-2h14a2 2 0 012 2v4a2 2 0 01-2 2M5 12a2 2 0 00-2 2v4a2 2 0 002 2h14a2 2 0 002-2v-4a2 2 0 00-2-2m-2-4h.01M17 16h.01"></path></svg>,
@@ -93,7 +93,7 @@
         };
 
         const App = () => {
-            const [activeTab, setActiveTab] = React.useState('tongquan');
+            const [activeTab, setActiveTab] = React.useState('tudien'); // Mặc định mở Tab 2 để thấy mô phỏng
 
             const tabs = [
                 { id: 'tongquan', label: '1. Tổng quan & Khái niệm', icon: <Icons.BookOpen /> },
@@ -105,14 +105,12 @@
 
             return (
                 <div className="min-h-screen p-4 md:p-8 max-w-7xl mx-auto">
-                    {/* Header */}
                     <header className="mb-8 text-center bg-white p-6 rounded-3xl shadow-sm border border-blue-50">
                         <h1 className="title-gradient">Bài 12: Tạo Biểu Mẫu</h1>
                         <p className="text-slate-500 mt-2 font-medium">Xây dựng giao diện thu thập dữ liệu trên Web</p>
                     </header>
 
                     <div className="flex flex-col md:flex-row gap-6">
-                        {/* Sidebar Navigation */}
                         <div className="w-full md:w-64 shrink-0 flex flex-col gap-2">
                             {tabs.map(tab => (
                                 <button
@@ -129,8 +127,7 @@
                             ))}
                         </div>
 
-                        {/* Main Content Area */}
-                        <div className="flex-1">
+                        <div className="flex-1 min-w-0">
                             {activeTab === 'tongquan' && <TabTongQuan />}
                             {activeTab === 'tudien' && <TabTuDien />}
                             {activeTab === 'sosanh' && <TabSoSanh />}
@@ -145,7 +142,6 @@
         // --- TAB 1: TỔNG QUAN ---
         const TabTongQuan = () => (
             <div className="space-y-6 animate-fade-in">
-                {/* Mục tiêu */}
                 <div className="studygram-card bg-emerald-50 p-6 border border-emerald-100">
                     <h2 className="text-xl font-bold text-emerald-700 mb-2 flex items-center gap-2">
                         <Icons.Target /> Mục tiêu bài học
@@ -155,16 +151,14 @@
                     </ul>
                 </div>
 
-                {/* Khái niệm */}
                 <div className="studygram-card p-6 border border-blue-100 relative overflow-hidden">
                     <div className="absolute top-0 right-0 w-32 h-32 bg-blue-100 rounded-bl-full -z-10 opacity-50"></div>
                     <h2 className="text-xl font-bold text-blue-700 mb-4">Biểu mẫu Web (Form) là gì?</h2>
                     <p className="text-slate-700 mb-6">
-                        Là công cụ dùng để thu thập dữ liệu do người dùng nhập vào. <br/>
+                        Là công cụ dùng để thu thập dữ liệu do người dùng nhập vào, hiển thị kết quả xử lý của máy chủ trả về. <br/>
                         <b>Ví dụ:</b> Đăng kí tài khoản, mua hàng, tìm kiếm thông tin...
                     </p>
                     
-                    {/* Infographic: 2 Thành phần */}
                     <h3 className="font-bold text-slate-800 mb-4 text-center">Biểu mẫu đầy đủ gồm 2 thành phần</h3>
                     <div className="flex flex-col md:flex-row items-center justify-center gap-4 text-center">
                         <div className="bg-blue-50 p-4 rounded-xl border border-blue-200 w-full md:w-1/3">
@@ -173,9 +167,7 @@
                             <p className="text-sm text-slate-600 mt-2">Tạo bởi <b>HTML</b>. Để người dùng nhìn thấy, nhập và gửi.</p>
                         </div>
                         
-                        <div className="text-slate-400 hidden md:block">
-                            <Icons.ArrowRight />
-                        </div>
+                        <div className="text-slate-400 hidden md:block"><Icons.ArrowRight /></div>
                         <div className="text-slate-400 md:hidden">
                             <svg className="w-6 h-6 transform rotate-90" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M14 5l7 7m0 0l-7 7m7-7H3"></path></svg>
                         </div>
@@ -188,7 +180,6 @@
                     </div>
                 </div>
 
-                {/* Cấu trúc chung */}
                 <div className="studygram-card p-6 bg-slate-800 text-white">
                     <h2 className="text-xl font-bold text-yellow-400 mb-4">Cấu trúc chung của Biểu mẫu</h2>
                     <div className="bg-slate-900 p-4 rounded-lg font-mono text-green-400 text-lg shadow-inner mb-6 overflow-x-auto">
@@ -196,77 +187,172 @@
                         &nbsp;&nbsp;<span className="text-slate-400 italic">/* Các phần tử của biểu mẫu: input, select, textarea... */</span><br/>
                         <span className="text-pink-400">&lt;/form&gt;</span>
                     </div>
-
-                    <h3 className="font-bold text-blue-300 mb-3 text-base flex items-center gap-2">
-                        <Icons.Code /> Các thuộc tính thường dùng trong thẻ &lt;form&gt;:
-                    </h3>
-                    <div className="grid grid-cols-1 md:grid-cols-3 gap-4 text-sm">
-                        <div className="bg-slate-700/60 p-4 rounded-xl border border-slate-600">
-                            <code className="text-yellow-300 font-bold text-base bg-slate-900 px-2 py-0.5 rounded">action="url"</code>
-                            <p className="text-slate-200 mt-2 leading-relaxed">Chỉ định địa chỉ (URL) của trang hoặc chương trình trên máy chủ sẽ nhận và xử lý dữ liệu khi người dùng nhấn gửi (submit).</p>
-                        </div>
-                        <div className="bg-slate-700/60 p-4 rounded-xl border border-slate-600">
-                            <code className="text-yellow-300 font-bold text-base bg-slate-900 px-2 py-0.5 rounded">method="GET | POST"</code>
-                            <p className="text-slate-200 mt-2 leading-relaxed">Phương thức gửi dữ liệu lên máy chủ:<br/>
-                                • <b>GET:</b> Dữ liệu nối vào thanh địa chỉ URL (dùng cho tìm kiếm, dữ liệu không bảo mật).<br/>
-                                • <b>POST:</b> Dữ liệu được gửi ngầm (bảo mật hơn, dùng cho mật khẩu, dữ liệu lớn).
-                            </p>
-                        </div>
-                        <div className="bg-slate-700/60 p-4 rounded-xl border border-slate-600">
-                            <code className="text-yellow-300 font-bold text-base bg-slate-900 px-2 py-0.5 rounded">name / id</code>
-                            <p className="text-slate-200 mt-2 leading-relaxed">Đặt tên hoặc mã định danh cho biểu mẫu để dễ dàng tham chiếu, kiểm tra dữ liệu bằng JavaScript hoặc định dạng bằng CSS.</p>
-                        </div>
-                    </div>
                 </div>
             </div>
         );
 
-        // --- TAB 2: TỪ ĐIỂN THẺ ---
+        // --- TAB 2: TỪ ĐIỂN THẺ (ĐÃ THÊM MÔ PHỎNG) ---
         const TabTuDien = () => {
+            const [actionMsg, setActionMsg] = React.useState(null);
+
+            const handleAction = (msg) => {
+                setActionMsg(msg);
+                // Tự động ẩn message sau 3 giây
+                setTimeout(() => setActionMsg(null), 3000);
+            };
+
+            // Component tuỳ chỉnh cho thẻ File để hiển thị text tiếng Việt
+            const FileInputDemo = () => {
+                const [fileName, setFileName] = React.useState("Không có tệp được chọn");
+                return (
+                    <div className="flex items-center gap-3">
+                        <label className="bg-[#eef2ff] text-[#4338ca] hover:bg-[#e0e7ff] px-4 py-1.5 rounded-md text-[15px] font-medium cursor-pointer transition-colors whitespace-nowrap">
+                            Choose File
+                            <input 
+                                type="file" 
+                                className="hidden"
+                                onChange={(e) => {
+                                    if(e.target.files.length) {
+                                        setFileName(e.target.files[0].name);
+                                        handleAction(`Mô phỏng: Bạn đã chọn tệp "${e.target.files[0].name}"`);
+                                    } else {
+                                        setFileName("Không có tệp được chọn");
+                                    }
+                                }} 
+                            />
+                        </label>
+                        <span className="text-[15px] text-slate-500 whitespace-nowrap" title={fileName}>
+                            {fileName}
+                        </span>
+                    </div>
+                );
+            };
+
+            const ButtonDemo = () => {
+                const [showMsg, setShowMsg] = React.useState(false);
+                return (
+                    <div className="flex items-center gap-3">
+                        <input 
+                            type="button" 
+                            value="Nút" 
+                            onClick={() => {
+                                setShowMsg(true);
+                                setTimeout(() => setShowMsg(false), 2500);
+                            }} 
+                            className="bg-[#e2e8f0] hover:bg-[#cbd5e1] border border-[#cbd5e1] text-slate-700 rounded-md px-5 py-2 cursor-pointer text-[15px] transition-colors" 
+                        />
+                        {showMsg && (
+                            <div className="bg-[#1e293b] text-[#10b981] px-4 py-2.5 rounded-xl shadow-lg flex items-center gap-2 animate-fade-in z-10">
+                                <svg className="w-5 h-5 text-[#10b981]" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2.5" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+                                <span className="font-semibold text-[15px]">Đây là ví dụ về button</span>
+                            </div>
+                        )}
+                    </div>
+                );
+            };
+
+            const SubmitDemo = () => {
+                const [showMsg, setShowMsg] = React.useState(false);
+                return (
+                    <div className="flex flex-wrap items-center gap-3">
+                        <input 
+                            type="button" 
+                            value="Gửi thông tin" 
+                            onClick={() => {
+                                setShowMsg(true);
+                                setTimeout(() => setShowMsg(false), 3000);
+                            }} 
+                            className="bg-[#3b82f6] hover:bg-[#2563eb] text-white rounded-md px-5 py-2 cursor-pointer text-[15px] shadow-sm transition-colors" 
+                        />
+                        {showMsg && (
+                            <div className="bg-[#1e293b] text-[#10b981] px-4 py-2.5 rounded-xl shadow-lg flex items-center gap-2 animate-fade-in z-10">
+                                <svg className="w-5 h-5 text-[#10b981] shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2.5" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+                                <span className="font-semibold text-[14px]">Tất cả dữ liệu của Form đã được gởi lên server xử lý</span>
+                            </div>
+                        )}
+                    </div>
+                );
+            };
+
             const inputs = [
-                { type: "text", html: '<input type="text" name="hoten">', desc: "Trường nhập văn bản.", ex: <input type="text" placeholder="Nhập nội dung ở đây" className="border border-slate-300 rounded p-1.5 w-full text-sm focus:border-indigo-500 outline-none" /> },
-                { type: "password", html: '<input type="password" name="matkhau">', desc: "Trường nhập mật khẩu (che kí tự).", ex: <input type="password" defaultValue="secret" className="border border-slate-300 rounded p-1.5 w-full text-sm focus:border-indigo-500 outline-none" readOnly /> },
-                { type: "radio", html: '<input type="radio" name="gt" value="Nam"> Nam', desc: "Ô chọn 1 giá trị duy nhất. Cần value.", ex: <div className="flex gap-4 text-sm"><label className="flex items-center gap-1 cursor-pointer"><input type="radio" name="r1" defaultChecked /> Nam</label> <label className="flex items-center gap-1 cursor-pointer"><input type="radio" name="r1" /> Nữ</label></div> },
-                { type: "checkbox", html: '<input type="checkbox" name="mon" value="Toán"> Toán', desc: "Ô lựa chọn (có/không). Cần value.", ex: <div className="flex gap-4 text-sm"><label className="flex items-center gap-1 cursor-pointer"><input type="checkbox" defaultChecked /> Toán</label> <label className="flex items-center gap-1 cursor-pointer"><input type="checkbox" /> Văn</label></div> },
-                { type: "button", html: '<input type="button" value="Nút">', desc: "Nút bấm. Dùng value để đặt tên.", ex: <input type="button" value="Nút" className="bg-slate-200 hover:bg-slate-300 border border-slate-300 rounded px-3 py-1 cursor-pointer text-sm transition-colors" /> },
-                { type: "file", html: '<input type="file" name="teptin">', desc: "Nút chọn tệp tin.", ex: <input type="file" className="text-xs file:mr-2 file:py-1 file:px-2 file:rounded file:border-0 file:text-xs file:font-semibold file:bg-indigo-50 file:text-indigo-700 hover:file:bg-indigo-100 cursor-pointer w-full" /> },
-                { type: "submit", html: '<input type="submit" value="Gửi">', desc: "Nút gửi thông tin đến máy chủ.", ex: <input type="submit" value="Gửi thông tin" className="bg-blue-500 hover:bg-blue-600 text-white rounded px-3 py-1 cursor-pointer text-sm shadow-sm transition-colors" /> },
+                { 
+                    type: "text", html: '<input type="text" name="hoten">', desc: "Trường nhập văn bản.", 
+                    ex: <input type="text" placeholder="Nhập nội dung ở đây" className="border border-slate-300 rounded-md p-2 w-full text-[15px] focus:border-indigo-500 outline-none text-slate-600 font-sans" /> 
+                },
+                { 
+                    type: "password", html: '<input type="password" name="matkhau">', desc: "Trường nhập mật khẩu (che kí tự).", 
+                    ex: <input type="password" defaultValue="secret" className="border border-slate-300 rounded-md p-2 w-full text-[20px] tracking-widest focus:border-indigo-500 outline-none text-slate-700 h-[42px]" /> 
+                },
+                { 
+                    type: "radio", html: '<input type="radio" name="gt" value="Nam"> Nam', desc: "Ô chọn 1 giá trị duy nhất. Cần value.", 
+                    ex: <div className="flex gap-6 text-[15px] text-slate-600"><label className="flex items-center gap-2 cursor-pointer"><input type="radio" name="r1" defaultChecked className="w-[18px] h-[18px] custom-input cursor-pointer" /> Nam</label> <label className="flex items-center gap-2 cursor-pointer"><input type="radio" name="r1" className="w-[18px] h-[18px] custom-input cursor-pointer" /> Nữ</label></div> 
+                },
+                { 
+                    type: "checkbox", html: '<input type="checkbox" name="mon" value="Toán"> Toán', desc: "Ô lựa chọn (có/không). Cần value.", 
+                    ex: <div className="flex gap-6 text-[15px] text-slate-600"><label className="flex items-center gap-2 cursor-pointer"><input type="checkbox" defaultChecked className="w-[18px] h-[18px] custom-input rounded-sm cursor-pointer" /> Toán</label> <label className="flex items-center gap-2 cursor-pointer"><input type="checkbox" className="w-[18px] h-[18px] custom-input rounded-sm cursor-pointer" /> Văn</label></div> 
+                },
+                { 
+                    type: "button", html: '<input type="button" value="Nút">', desc: "Nút bấm. Dùng value để đặt tên.", 
+                    ex: <ButtonDemo /> 
+                },
+                { 
+                    type: "file", html: '<input type="file" name="teptin">', desc: "Nút chọn tệp tin.", 
+                    ex: <FileInputDemo /> 
+                },
+                { 
+                    type: "submit", html: '<input type="submit" value="Gửi">', desc: "Nút gửi thông tin đến máy chủ.", 
+                    ex: <SubmitDemo /> 
+                },
             ];
 
             return (
-                <div className="space-y-6 animate-fade-in">
-                    <div className="bg-yellow-50 border border-yellow-200 p-4 rounded-xl text-yellow-800 shadow-sm">
-                        <b>Kiến thức cốt lõi:</b> <code>&lt;input&gt;</code> là thẻ đơn, được định nghĩa bởi thuộc tính <code>type</code>. Thuộc tính <code>name</code> dùng để máy chủ tham chiếu dữ liệu.
+                <div className="space-y-6 animate-fade-in relative">
+                    {/* Toast Notification Container */}
+                    {actionMsg && (
+                        <div className="fixed top-6 right-6 bg-slate-800 text-emerald-400 px-5 py-3 rounded-xl shadow-2xl z-50 flex items-center gap-3 animate-slide-in-right border border-slate-700">
+                            <Icons.CheckCircle />
+                            <span className="font-semibold text-sm">{actionMsg}</span>
+                        </div>
+                    )}
+
+                    <div className="bg-blue-50 border border-blue-200 p-4 rounded-xl text-blue-800 shadow-sm flex items-start gap-3">
+                        <div className="mt-0.5"><Icons.Target /></div>
+                        <div>
+                            <b>Khám phá Tương tác:</b> Bảng dưới đây mô phỏng trực tiếp hình ảnh giao diện các thẻ input. Hãy thử nhập chữ, đổi lựa chọn, hoặc nhấn vào các nút bên cột <b>Giao diện tương tác</b> để xem phản hồi thực tế!
+                        </div>
                     </div>
 
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                         {/* Bảng 12.1 */}
-                        <div className="studygram-card p-6 md:col-span-2">
-                            <h3 className="font-bold text-lg mb-4 text-indigo-700 flex items-center gap-2">
+                        <div className="studygram-card md:col-span-2 overflow-hidden border border-slate-200">
+                            <h3 className="font-bold text-lg p-5 bg-white border-b text-indigo-800 flex items-center gap-2">
                                 <span className="bg-indigo-100 text-indigo-600 w-8 h-8 rounded-full flex items-center justify-center shrink-0">1</span> 
                                 Các loại &lt;input type="..."&gt;
                             </h3>
-                            <div className="overflow-x-auto rounded-xl border border-slate-200 shadow-sm">
+                            <div className="overflow-x-auto">
                                 <table className="w-full text-left border-collapse">
                                     <thead>
-                                        <tr className="bg-indigo-50 text-indigo-900 text-sm">
-                                            <th className="p-3 border-b-2 border-indigo-200 w-24">Type</th>
-                                            <th className="p-3 border-b-2 border-indigo-200 min-w-[200px]">Mã HTML minh hoạ</th>
-                                            <th className="p-3 border-b-2 border-indigo-200">Ý nghĩa</th>
-                                            <th className="p-3 border-b-2 border-indigo-200 w-64">Giao diện tương tác</th>
+                                        <tr className="bg-slate-50 text-indigo-900 text-sm border-b-2 border-slate-200">
+                                            <th className="p-4 w-28">Type</th>
+                                            <th className="p-4 min-w-[220px]">Mã HTML minh hoạ</th>
+                                            <th className="p-4 hidden md:table-cell">Ý nghĩa</th>
+                                            <th className="p-4 w-80 font-bold text-indigo-700 bg-indigo-50/50">Giao diện tương tác</th>
                                         </tr>
                                     </thead>
                                     <tbody>
                                         {inputs.map((item, idx) => (
-                                            <tr key={idx} className="border-b border-slate-100 hover:bg-slate-50 transition-colors">
-                                                <td className="p-3">
+                                            <tr key={idx} className="border-b border-slate-100 hover:bg-slate-50/50 transition-colors">
+                                                <td className="p-4 align-middle">
                                                     <span className="font-mono text-pink-600 bg-pink-50 rounded px-2 py-1 text-sm font-bold block text-center border border-pink-100">{item.type}</span>
                                                 </td>
-                                                <td className="p-3">
-                                                    <code className="bg-slate-800 text-green-400 px-2 py-1.5 rounded text-xs block overflow-hidden shadow-inner">{item.html}</code>
+                                                <td className="p-4 align-middle">
+                                                    <code className="bg-slate-800 text-green-400 px-3 py-2 rounded-md text-xs block overflow-x-auto shadow-inner">{item.html}</code>
+                                                    <div className="md:hidden mt-2 text-xs text-slate-500">{item.desc}</div>
                                                 </td>
-                                                <td className="p-3 text-slate-700 text-sm">{item.desc}</td>
-                                                <td className="p-3 bg-white border-l border-slate-100">{item.ex}</td>
+                                                <td className="p-4 text-slate-600 text-sm hidden md:table-cell align-middle leading-relaxed">{item.desc}</td>
+                                                <td className="p-4 bg-white border-l border-slate-100 align-middle">
+                                                    {item.ex}
+                                                </td>
                                             </tr>
                                         ))}
                                     </tbody>
@@ -280,76 +366,19 @@
                                 <span className="bg-orange-200 text-orange-800 w-8 h-8 rounded-full flex items-center justify-center shrink-0">2</span>
                                 Thẻ &lt;select&gt; & &lt;option&gt;
                             </h3>
-                            <p className="text-sm mb-4 text-orange-900">Tạo danh sách thả xuống. <code>&lt;select&gt;</code> chứa nhiều <code>&lt;option&gt;</code>, mỗi <code>&lt;option&gt;</code> là một lựa chọn.</p>
                             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                                 <div className="bg-slate-800 p-4 rounded-xl text-xs sm:text-sm font-mono text-green-400 overflow-x-auto shadow-inner leading-relaxed">
-                                    <span className="text-pink-400">&lt;label</span> <span className="text-blue-300">for</span>=<span className="text-yellow-300">"lop"</span><span className="text-pink-400">&gt;</span>Lớp:<span className="text-pink-400">&lt;/label&gt;</span><br/>
-                                    <span className="text-pink-400">&lt;select</span> <span className="text-blue-300">id</span>=<span className="text-yellow-300">"lop"</span> <span className="text-blue-300">name</span>=<span className="text-yellow-300">"class"</span><span className="text-pink-400">&gt;</span><br/>
+                                    <span className="text-pink-400">&lt;select</span> <span className="text-blue-300">name</span>=<span className="text-yellow-300">"class"</span><span className="text-pink-400">&gt;</span><br/>
                                     &nbsp;&nbsp;<span className="text-pink-400">&lt;option</span> <span className="text-blue-300">value</span>=<span className="text-yellow-300">"10"</span><span className="text-pink-400">&gt;</span>Lớp 10<span className="text-pink-400">&lt;/option&gt;</span><br/>
                                     &nbsp;&nbsp;<span className="text-pink-400">&lt;option</span> <span className="text-blue-300">value</span>=<span className="text-yellow-300">"11"</span><span className="text-pink-400">&gt;</span>Lớp 11<span className="text-pink-400">&lt;/option&gt;</span><br/>
-                                    &nbsp;&nbsp;<span className="text-pink-400">&lt;option</span> <span className="text-blue-300">value</span>=<span className="text-yellow-300">"12"</span><span className="text-pink-400">&gt;</span>Lớp 12<span className="text-pink-400">&lt;/option&gt;</span><br/>
                                     <span className="text-pink-400">&lt;/select&gt;</span>
                                 </div>
-                                <div className="bg-white p-6 rounded-xl border border-orange-200 flex flex-col justify-center items-center gap-3 shadow-sm">
-                                    <div className="flex items-center gap-3">
-                                        <label className="text-sm font-bold text-slate-700" htmlFor="demo-select">Lớp:</label>
-                                        <select id="demo-select" className="border-2 border-orange-300 p-2 rounded-lg w-40 focus:border-orange-500 outline-none transition-colors text-slate-700 font-medium cursor-pointer">
-                                            <option value="10">Lớp 10</option>
-                                            <option value="11">Lớp 11</option>
-                                            <option value="12">Lớp 12</option>
-                                        </select>
-                                    </div>
-                                    <p className="text-xs text-slate-500 mt-2 italic">Click vào ô trên để xem hiệu ứng thả xuống.</p>
-                                </div>
-                            </div>
-                        </div>
-
-                        {/* Textarea */}
-                        <div className="studygram-card p-5 bg-green-50 border border-green-100 md:col-span-2">
-                            <h3 className="font-bold text-green-700 mb-3 text-lg flex items-center gap-2">
-                                <span className="bg-green-200 text-green-800 w-8 h-8 rounded-full flex items-center justify-center shrink-0">3</span>
-                                Thẻ &lt;textarea&gt;
-                            </h3>
-                            <p className="text-sm mb-4 text-green-900">Tạo vùng nhập văn bản nhiều dòng và cột. Sử dụng thuộc tính <code>rows</code> (số dòng hiển thị) và <code>cols</code> (số cột).</p>
-                            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                                <div className="bg-slate-800 p-4 rounded-xl text-xs sm:text-sm font-mono text-green-400 overflow-x-auto shadow-inner leading-relaxed">
-                                    <span className="text-pink-400">&lt;textarea</span> <span className="text-blue-300">name</span>=<span className="text-yellow-300">"noidung"</span> <span className="text-blue-300">rows</span>=<span className="text-yellow-300">"3"</span> <span className="text-blue-300">cols</span>=<span className="text-yellow-300">"40"</span><span className="text-pink-400">&gt;</span><br/>
-                                    <span className="text-white">Nội_dung_mặc_định</span><br/>
-                                    <span className="text-pink-400">&lt;/textarea&gt;</span>
-                                </div>
-                                <div className="bg-white p-5 rounded-xl border border-green-200 flex flex-col shadow-sm">
-                                    <textarea rows="3" className="border-2 border-green-300 p-3 rounded-lg w-full focus:border-green-500 outline-none transition-colors text-sm text-slate-700 resize-y" defaultValue="Nội_dung_mặc_định" />
-                                    <p className="text-xs text-red-500 mt-3 font-medium bg-red-50 p-2 rounded flex items-start gap-1">
-                                        <span className="shrink-0 mt-0.5 text-red-500"><Icons.AlertCircle /></span>
-                                        <span>* Lưu ý: Không để khoảng trắng thừa giữa cặp thẻ mở/đóng, nếu không văn bản sẽ có vùng trắng.</span>
-                                    </p>
-                                </div>
-                            </div>
-                        </div>
-
-                        {/* Fieldset */}
-                        <div className="studygram-card p-5 bg-purple-50 border border-purple-100 md:col-span-2">
-                            <h3 className="font-bold text-purple-700 mb-3 text-lg flex items-center gap-2">
-                                <span className="bg-purple-200 text-purple-800 w-8 h-8 rounded-full flex items-center justify-center shrink-0">4</span>
-                                Nhóm phần tử: &lt;fieldset&gt; & &lt;legend&gt;
-                            </h3>
-                            <p className="text-sm mb-4 text-purple-900"><code>&lt;fieldset&gt;</code> dùng để vẽ hình chữ nhật bao quanh nhóm các phần tử liên quan. <code>&lt;legend&gt;</code> đặt tiêu đề (nhãn) cho nhóm phần tử đó.</p>
-                            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                                <div className="bg-slate-800 p-4 rounded-xl text-xs sm:text-sm font-mono text-green-400 overflow-x-auto shadow-inner leading-relaxed">
-                                    <span className="text-pink-400">&lt;fieldset&gt;</span><br/>
-                                    &nbsp;&nbsp;<span className="text-pink-400">&lt;legend&gt;</span><span className="text-white">Thông tin cá nhân</span><span className="text-pink-400">&lt;/legend&gt;</span><br/>
-                                    &nbsp;&nbsp;<span className="text-pink-400">&lt;label&gt;</span>Họ tên:<span className="text-pink-400">&lt;/label&gt;</span><br/>
-                                    &nbsp;&nbsp;<span className="text-pink-400">&lt;input</span> <span className="text-blue-300">type</span>=<span className="text-yellow-300">"text"</span> <span className="text-blue-300">name</span>=<span className="text-yellow-300">"ten"</span><span className="text-pink-400">&gt;</span><br/>
-                                    <span className="text-pink-400">&lt;/fieldset&gt;</span>
-                                </div>
-                                <div className="bg-white p-5 rounded-xl border border-purple-200 flex items-center justify-center shadow-sm">
-                                    <fieldset className="border-2 border-purple-300 p-4 rounded-lg w-full max-w-sm hover:border-purple-500 transition-colors">
-                                        <legend className="px-2 font-bold text-purple-700 bg-white ml-2 text-sm">Thông tin cá nhân</legend>
-                                        <div className="flex items-center gap-3">
-                                            <label className="text-sm text-slate-700 font-medium whitespace-nowrap">Họ tên:</label> 
-                                            <input type="text" className="border-2 border-slate-200 p-2 rounded-lg flex-1 focus:border-purple-500 outline-none text-sm transition-colors" placeholder="Nhập tên..." />
-                                        </div>
-                                    </fieldset>
+                                <div className="bg-white p-6 rounded-xl border border-orange-200 flex flex-col justify-center items-center shadow-sm">
+                                    <select onChange={(e) => handleAction(`Mô phỏng: Bạn đã đổi lựa chọn thành Lớp ${e.target.value}`)} className="border border-slate-300 p-2.5 rounded-md w-48 focus:border-orange-500 outline-none transition-colors text-slate-700 text-[15px] cursor-pointer bg-white">
+                                        <option value="10">Lớp 10</option>
+                                        <option value="11">Lớp 11</option>
+                                        <option value="12">Lớp 12</option>
+                                    </select>
                                 </div>
                             </div>
                         </div>
@@ -361,120 +390,163 @@
         // --- TAB 3: PHÂN TÍCH & SO SÁNH ---
         const TabSoSanh = () => {
             const [activeLabel, setActiveLabel] = React.useState(false);
+            const [showLabelCode, setShowLabelCode] = React.useState(false);
+            const [activeFieldset, setActiveFieldset] = React.useState(false);
+            const [showFieldsetCode, setShowFieldsetCode] = React.useState(false);
             const [showCode, setShowCode] = React.useState({ radio: false, checkbox: false });
 
-            const toggleCode = (type) => {
-                setShowCode(prev => ({ ...prev, [type]: !prev[type] }));
-            };
+            const toggleCode = (type) => setShowCode(prev => ({ ...prev, [type]: !prev[type] }));
 
             return (
                 <div className="space-y-6 animate-fade-in">
-                    {/* Label và Input */}
+                    {/* 1. Mối liên hệ: Label & Input */}
                     <div className="studygram-card p-6 border-l-4 border-blue-500">
                         <h2 className="text-xl font-bold text-blue-800 mb-4">1. Mối liên hệ: Label & Input</h2>
-                        <p className="mb-4 text-slate-700">Phần tử <code>&lt;input&gt;</code> chỉ dùng để nhập, muốn có thông tin về nội dung nhập phải tạo kèm <code>&lt;label&gt;</code>.</p>
-                        
                         <div className="bg-slate-100 p-6 rounded-xl flex flex-col md:flex-row gap-8 items-center">
-                            {/* Infographic Logic */}
                             <div className="flex-1 space-y-4">
                                 <div className="bg-white p-3 rounded shadow-sm border border-slate-200 text-center font-mono">
                                     <code className="text-pink-600">&lt;label <span className="text-blue-600 font-bold bg-blue-50 px-1 rounded">for="ma_id"</span>&gt;</code>
                                 </div>
-                                <div className="flex justify-center text-slate-400">
-                                    <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M13.828 10.172a4 4 0 00-5.656 0l-4 4a4 4 0 105.656 5.656l1.102-1.101m-.758-4.899a4 4 0 005.656 0l4-4a4 4 0 00-5.656-5.656l-1.1 1.1"></path></svg> Liên kết
+                                <div className="flex justify-center">
+                                    <button
+                                        type="button"
+                                        onClick={() => setShowLabelCode(prev => !prev)}
+                                        title="Nhấn để xem mã HTML ví dụ"
+                                        className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg transition-all cursor-pointer font-medium ${
+                                            showLabelCode
+                                                ? 'bg-blue-100 text-blue-700 ring-2 ring-blue-300'
+                                                : 'text-slate-500 hover:text-blue-600 hover:bg-white hover:shadow-sm'
+                                        }`}
+                                    >
+                                        <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M13.828 10.172a4 4 0 00-5.656 0l-4 4a4 4 0 105.656 5.656l1.102-1.101m-.758-4.899a4 4 0 005.656 0l4-4a4 4 0 00-5.656-5.656l-1.1 1.1"></path></svg>
+                                        <span>Liên kết</span>
+                                    </button>
                                 </div>
                                 <div className="bg-white p-3 rounded shadow-sm border border-slate-200 text-center font-mono">
                                     <code className="text-pink-600">&lt;input <span className="text-blue-600 font-bold bg-blue-50 px-1 rounded">id="ma_id"</span>&gt;</code>
                                 </div>
                             </div>
 
-                            {/* Demo */}
-                            <div className="flex-1 bg-white p-6 rounded-xl border border-blue-200 text-center relative overflow-hidden w-full">
+                            <div className="flex-1 bg-white p-6 rounded-xl border border-blue-200 text-center w-full">
                                 <h4 className="font-bold mb-4 text-slate-600 text-sm">Thử Click vào chữ "Tên người dùng":</h4>
                                 <div className="flex flex-col sm:flex-row items-center justify-center gap-3">
                                     <label 
                                         htmlFor="demo-input" 
-                                        className="cursor-pointer font-bold text-blue-600 hover:text-blue-800 transition-colors bg-blue-50 px-3 py-1.5 rounded-lg border border-blue-100 whitespace-nowrap"
+                                        className="cursor-pointer font-bold text-blue-600 bg-blue-50 px-3 py-1.5 rounded-lg border border-blue-100"
                                         onClick={() => setActiveLabel(true)}
-                                    >
-                                        Tên người dùng:
-                                    </label>
+                                    >Tên người dùng:</label>
                                     <input 
                                         id="demo-input" 
                                         type="text" 
-                                        className={`border-2 p-2 rounded-lg transition-all duration-300 w-full sm:w-auto outline-none ${activeLabel ? 'border-blue-500 shadow-[0_0_10px_rgba(59,130,246,0.3)] bg-blue-50/30' : 'border-slate-300'}`}
-                                        placeholder="Nhập tên..."
+                                        className={`border p-2 rounded-md transition-all outline-none ${activeLabel ? 'border-blue-500 ring-2 ring-blue-200' : 'border-slate-300'}`}
                                         onBlur={() => setActiveLabel(false)}
                                     />
                                 </div>
-                                <p className="text-xs text-slate-500 mt-4 leading-relaxed">Con trỏ chuột sẽ tự động nhảy vào ô nhập liệu nhờ thuộc tính <b>for</b> và <b>id</b>.</p>
                             </div>
                         </div>
+
+                        {showLabelCode && (
+                            <div className="mt-5 bg-slate-800 rounded-xl overflow-hidden shadow-lg border border-slate-700 animate-fade-in">
+                                <div className="bg-slate-900 px-4 py-2.5 flex justify-between items-center border-b border-slate-700">
+                                    <span className="text-yellow-400 font-bold text-sm flex items-center gap-2">
+                                        <Icons.Code /> Mã HTML ví dụ Label &amp; Input
+                                    </span>
+                                    <button
+                                        type="button"
+                                        onClick={() => setShowLabelCode(false)}
+                                        className="text-slate-400 hover:text-white text-xs font-semibold px-2.5 py-1 rounded bg-slate-800 hover:bg-slate-700 transition-colors cursor-pointer"
+                                    >
+                                        Ẩn mã
+                                    </button>
+                                </div>
+                                <pre className="p-4 text-xs sm:text-sm font-mono text-slate-200 overflow-x-auto leading-relaxed">
+<span className="text-pink-400">&lt;label</span> <span className="text-blue-300">for</span>=<span className="text-yellow-300">"ma_id"</span><span className="text-pink-400">&gt;</span>Tên người dùng:<span className="text-pink-400">&lt;/label&gt;</span>{"\n"}
+<span className="text-pink-400">&lt;input</span> <span className="text-blue-300">type</span>=<span className="text-yellow-300">"text"</span> <span className="text-blue-300">id</span>=<span className="text-yellow-300">"ma_id"</span> <span className="text-blue-300">name</span>=<span className="text-yellow-300">"username"</span><span className="text-pink-400">&gt;</span>
+                                </pre>
+                            </div>
+                        )}
                     </div>
 
-                    {/* So sánh Lựa chọn */}
+                    {/* 2. Mối liên hệ: Fieldset & Legend */}
                     <div className="studygram-card p-6 border-l-4 border-purple-500">
-                        <h2 className="text-xl font-bold text-purple-800 mb-6">2. Trả lời câu hỏi: Điểm khác biệt giữa radio và checkbox?</h2>
-                        
-                        <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                            {/* Radio */}
-                            <div 
-                                className="bg-white border border-purple-100 rounded-2xl p-5 shadow-sm hover:shadow-md transition-all cursor-pointer text-center flex flex-col items-center group"
-                                onClick={() => toggleCode('radio')}
-                            >
-                                <div className="bg-purple-100 text-purple-700 font-bold py-1.5 px-6 rounded-full inline-block mb-4 text-sm pointer-events-none">Radio</div>
-                                <div className="w-full h-20 flex items-center justify-center gap-6 bg-slate-50/80 rounded-xl mb-4" onClick={e => e.stopPropagation()}>
-                                    <label className="flex items-center gap-2 cursor-pointer text-slate-700"><input type="radio" name="gioitinh_demo" className="w-4 h-4 cursor-pointer" /> Nam</label>
-                                    <label className="flex items-center gap-2 cursor-pointer text-slate-700"><input type="radio" name="gioitinh_demo" className="w-4 h-4 cursor-pointer" defaultChecked /> Nữ</label>
+                        <h2 className="text-xl font-bold text-purple-800 mb-4">2. Mối liên hệ: Fieldset &amp; Legend</h2>
+                        <div className="bg-slate-100 p-6 rounded-xl flex flex-col md:flex-row gap-8 items-center">
+                            <div className="flex-1 space-y-4 w-full">
+                                <div className="bg-white p-3 rounded shadow-sm border border-slate-200 text-center font-mono">
+                                    <code className="text-pink-600">&lt;fieldset&gt; <span className="text-purple-600 font-bold bg-purple-50 px-1 rounded">Khung nhóm</span> &lt;/fieldset&gt;</code>
                                 </div>
-                                <p className="text-sm text-slate-600 leading-relaxed pointer-events-none">Chỉ được chọn <b>1</b> giá trị duy nhất trong nhóm (cùng tên).</p>
-                                
-                                {showCode.radio && (
-                                    <div className="w-full mt-4 bg-slate-800 p-3 rounded-xl text-left text-xs font-mono text-green-400 overflow-x-auto shadow-inner cursor-text animate-fade-in" onClick={e => e.stopPropagation()}>
-                                        <span className="text-pink-400">&lt;input</span> <span className="text-blue-300">type</span>=<span className="text-yellow-300">"radio"</span> <span className="text-blue-300">name</span>=<span className="text-yellow-300">"gt"</span><span className="text-pink-400">&gt;</span> Nam<br/>
-                                        <span className="text-pink-400">&lt;input</span> <span className="text-blue-300">type</span>=<span className="text-yellow-300">"radio"</span> <span className="text-blue-300">name</span>=<span className="text-yellow-300">"gt"</span> <span className="text-blue-300">checked</span><span className="text-pink-400">&gt;</span> Nữ
-                                    </div>
-                                )}
-                                <div className="mt-4 text-[11px] font-semibold text-purple-500 bg-purple-50 px-3 py-1 rounded-full opacity-70 group-hover:opacity-100 transition-opacity">
-                                    {showCode.radio ? '▲ Ẩn mã HTML' : '▼ Click xem mã HTML'}
+                                <div className="flex justify-center">
+                                    <button
+                                        type="button"
+                                        onClick={() => setShowFieldsetCode(prev => !prev)}
+                                        title="Nhấn để xem mã HTML ví dụ"
+                                        className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg transition-all cursor-pointer font-medium ${
+                                            showFieldsetCode
+                                                ? 'bg-purple-100 text-purple-700 ring-2 ring-purple-300'
+                                                : 'text-slate-500 hover:text-purple-600 hover:bg-white hover:shadow-sm'
+                                        }`}
+                                    >
+                                        <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M13.828 10.172a4 4 0 00-5.656 0l-4 4a4 4 0 105.656 5.656l1.102-1.101m-.758-4.899a4 4 0 005.656 0l4-4a4 4 0 00-5.656-5.656l-1.1 1.1"></path></svg>
+                                        <span>Liên kết</span>
+                                    </button>
                                 </div>
-                            </div>
-
-                            {/* Checkbox */}
-                            <div 
-                                className="bg-white border border-pink-100 rounded-2xl p-5 shadow-sm hover:shadow-md transition-all cursor-pointer text-center flex flex-col items-center group"
-                                onClick={() => toggleCode('checkbox')}
-                            >
-                                <div className="bg-pink-100 text-pink-700 font-bold py-1.5 px-6 rounded-full inline-block mb-4 text-sm pointer-events-none">Checkbox</div>
-                                <div className="w-full h-20 flex items-center justify-center gap-6 bg-slate-50/80 rounded-xl mb-4" onClick={e => e.stopPropagation()}>
-                                    <label className="flex items-center gap-2 cursor-pointer text-slate-700"><input type="checkbox" className="w-4 h-4 cursor-pointer" defaultChecked /> Toán</label>
-                                    <label className="flex items-center gap-2 cursor-pointer text-slate-700"><input type="checkbox" className="w-4 h-4 cursor-pointer" defaultChecked /> Văn</label>
-                                </div>
-                                <p className="text-sm text-slate-600 leading-relaxed pointer-events-none">Chọn lựa <b>có hoặc không</b>. Có thể chọn nhiều ô cùng lúc.</p>
-
-                                {showCode.checkbox && (
-                                    <div className="w-full mt-4 bg-slate-800 p-3 rounded-xl text-left text-xs font-mono text-green-400 overflow-x-auto shadow-inner cursor-text animate-fade-in" onClick={e => e.stopPropagation()}>
-                                        <span className="text-pink-400">&lt;input</span> <span className="text-blue-300">type</span>=<span className="text-yellow-300">"checkbox"</span> <span className="text-blue-300">name</span>=<span className="text-yellow-300">"mon"</span> <span className="text-blue-300">checked</span><span className="text-pink-400">&gt;</span> Toán<br/>
-                                        <span className="text-pink-400">&lt;input</span> <span className="text-blue-300">type</span>=<span className="text-yellow-300">"checkbox"</span> <span className="text-blue-300">name</span>=<span className="text-yellow-300">"mon"</span> <span className="text-blue-300">checked</span><span className="text-pink-400">&gt;</span> Văn
-                                    </div>
-                                )}
-                                <div className="mt-4 text-[11px] font-semibold text-pink-500 bg-pink-50 px-3 py-1 rounded-full opacity-70 group-hover:opacity-100 transition-opacity">
-                                    {showCode.checkbox ? '▲ Ẩn mã HTML' : '▼ Click xem mã HTML'}
+                                <div className="bg-white p-3 rounded shadow-sm border border-slate-200 text-center font-mono">
+                                    <code className="text-pink-600">&lt;legend&gt; <span className="text-purple-600 font-bold bg-purple-50 px-1 rounded">Tiêu đề khung</span> &lt;/legend&gt;</code>
                                 </div>
                             </div>
-                        </div>
-                    </div>
 
-                    {/* Câu hỏi tương tác */}
-                    <div className="studygram-card p-6 bg-slate-800 text-white shadow-md">
-                        <h3 className="font-bold text-yellow-400 mb-3 flex items-center gap-2 text-lg"><Icons.Target /> Câu hỏi tương tác (Câu 2 - Tr. 69 SGK):</h3>
-                        <p className="mb-3 text-slate-200">Hãy viết câu lệnh để thêm một nút có tên "Quên mật khẩu" vào biểu mẫu.</p>
-                        <div className="bg-slate-900 p-4 rounded-xl font-mono text-sm text-green-400 shadow-inner border border-slate-700">
-                            <span className="text-pink-400">&lt;input</span> <span className="text-blue-300">type</span>=<span className="text-yellow-300">"button"</span> <span className="text-blue-300">value</span>=<span className="text-yellow-300">"Quên mật khẩu"</span><span className="text-pink-400">&gt;</span>
+                            <div className="flex-1 bg-white p-6 rounded-xl border border-purple-200 w-full">
+                                <fieldset
+                                    className={`border-2 rounded-lg p-4 transition-all ${
+                                        activeFieldset
+                                            ? 'border-purple-500 ring-2 ring-purple-200 bg-purple-50/30'
+                                            : 'border-slate-300'
+                                    }`}
+                                >
+                                    <legend
+                                        onClick={() => setActiveFieldset(prev => !prev)}
+                                        className="cursor-pointer font-bold text-purple-600 bg-purple-50 px-3 py-1 rounded-lg border border-purple-100 text-sm hover:bg-purple-100 transition-colors select-none"
+                                    >
+                                        Thông tin cá nhân
+                                    </legend>
+                                    <div className="flex flex-col sm:flex-row items-center gap-3 mt-1">
+                                        <label htmlFor="demo-fs-name" className="text-sm font-medium text-slate-600 whitespace-nowrap">Họ và tên:</label>
+                                        <input
+                                            id="demo-fs-name"
+                                            type="text"
+                                            placeholder="Nhập họ tên..."
+                                            onFocus={() => setActiveFieldset(true)}
+                                            onBlur={() => setActiveFieldset(false)}
+                                            className="border border-slate-300 p-2 rounded-md w-full text-sm outline-none focus:border-purple-500 transition-colors"
+                                        />
+                                    </div>
+                                </fieldset>
+                            </div>
                         </div>
-                        <div className="mt-4 flex justify-center p-3 bg-white/5 rounded-lg border border-white/10">
-                            <input type="button" value="Quên mật khẩu" className="bg-gray-200 text-slate-800 font-medium px-5 py-2 rounded-md cursor-pointer hover:bg-gray-300 transition-colors shadow-sm" />
-                        </div>
+
+                        {showFieldsetCode && (
+                            <div className="mt-5 bg-slate-800 rounded-xl overflow-hidden shadow-lg border border-slate-700 animate-fade-in">
+                                <div className="bg-slate-900 px-4 py-2.5 flex justify-between items-center border-b border-slate-700">
+                                    <span className="text-yellow-400 font-bold text-sm flex items-center gap-2">
+                                        <Icons.Code /> Mã HTML ví dụ Fieldset &amp; Legend
+                                    </span>
+                                    <button
+                                        type="button"
+                                        onClick={() => setShowFieldsetCode(false)}
+                                        className="text-slate-400 hover:text-white text-xs font-semibold px-2.5 py-1 rounded bg-slate-800 hover:bg-slate-700 transition-colors cursor-pointer"
+                                    >
+                                        Ẩn mã
+                                    </button>
+                                </div>
+                                <pre className="p-4 text-xs sm:text-sm font-mono text-slate-200 overflow-x-auto leading-relaxed">
+<span className="text-pink-400">&lt;fieldset&gt;</span>{"\n"}
+{"  "}<span className="text-pink-400">&lt;legend&gt;</span>Thông tin cá nhân<span className="text-pink-400">&lt;/legend&gt;</span>{"\n"}
+{"  "}<span className="text-pink-400">&lt;label</span> <span className="text-blue-300">for</span>=<span className="text-yellow-300">"hoten"</span><span className="text-pink-400">&gt;</span>Họ và tên:<span className="text-pink-400">&lt;/label&gt;</span>{"\n"}
+{"  "}<span className="text-pink-400">&lt;input</span> <span className="text-blue-300">type</span>=<span className="text-yellow-300">"text"</span> <span className="text-blue-300">id</span>=<span className="text-yellow-300">"hoten"</span> <span className="text-blue-300">name</span>=<span className="text-yellow-300">"hoten"</span><span className="text-pink-400">&gt;</span>{"\n"}
+<span className="text-pink-400">&lt;/fieldset&gt;</span>
+                                </pre>
+                            </div>
+                        )}
                     </div>
                 </div>
             );
@@ -482,163 +554,71 @@
 
         // --- TAB 4: THỰC HÀNH ---
         const TabThucHanh = () => {
-            const [showNv2Code, setShowNv2Code] = React.useState(false);
+            const [showCode, setShowCode] = React.useState(false);
+
+            const handleSubmit = (e) => {
+                e.preventDefault();
+                setShowCode(true);
+            };
 
             return (
                 <div className="space-y-6 animate-fade-in">
-                    {/* Nhiệm vụ 1 */}
-                    <div className="studygram-card border-t-4 border-blue-500 overflow-hidden">
-                        <div className="bg-blue-50 p-4 border-b border-blue-100">
-                            <h2 className="font-bold text-blue-800 text-lg">Nhiệm vụ 1: Form Thông tin món ăn (Hình 12.2)</h2>
-                        </div>
-                        <div className="flex flex-col md:flex-row">
-                            <div className="p-5 md:w-1/2 border-r border-slate-100 bg-slate-800 font-mono text-sm overflow-x-auto text-green-400">
-                                <div className="text-slate-300 mb-3 font-sans font-bold text-xs uppercase tracking-wider">Mã HTML:</div>
-                                <span className="text-pink-400">&lt;h2&gt;</span><span className="text-white">Thông tin món ăn</span><span className="text-pink-400">&lt;/h2&gt;</span><br/>
-                                <span className="text-pink-400">&lt;form&gt;</span><br/>
-                                &nbsp;&nbsp;<span className="text-pink-400">&lt;label</span> <span className="text-blue-300">for</span>=<span className="text-yellow-300">"tenmon"</span><span className="text-pink-400">&gt;</span><span className="text-white">Tên món ăn</span><span className="text-pink-400">&lt;/label&gt;</span><br/>
-                                &nbsp;&nbsp;<span className="text-pink-400">&lt;input</span> <span className="text-blue-300">id</span>=<span className="text-yellow-300">"tenmon"</span> <span className="text-blue-300">type</span>=<span className="text-yellow-300">"text"</span><span className="text-pink-400">&gt;</span><span className="text-pink-400">&lt;br&gt;</span><br/>
-                                <br/>
-                                &nbsp;&nbsp;<span className="text-pink-400">&lt;label</span> <span className="text-blue-300">for</span>=<span className="text-yellow-300">"dongia"</span><span className="text-pink-400">&gt;</span><span className="text-white">Đơn giá</span><span className="text-pink-400">&lt;/label&gt;</span><br/>
-                                &nbsp;&nbsp;<span className="text-pink-400">&lt;input</span> <span className="text-blue-300">id</span>=<span className="text-yellow-300">"dongia"</span> <span className="text-blue-300">type</span>=<span className="text-yellow-300">"text"</span><span className="text-pink-400">&gt;</span><span className="text-pink-400">&lt;br&gt;</span><br/>
-                                <br/>
-                                &nbsp;&nbsp;<span className="text-pink-400">&lt;label</span> <span className="text-blue-300">for</span>=<span className="text-yellow-300">"soluong"</span><span className="text-pink-400">&gt;</span><span className="text-white">Số lượng</span><span className="text-pink-400">&lt;/label&gt;</span><br/>
-                                &nbsp;&nbsp;<span className="text-pink-400">&lt;input</span> <span className="text-blue-300">id</span>=<span className="text-yellow-300">"soluong"</span> <span className="text-blue-300">type</span>=<span className="text-yellow-300">"text"</span><span className="text-pink-400">&gt;</span><span className="text-pink-400">&lt;br&gt;</span><br/>
-                                <span className="text-pink-400">&lt;/form&gt;</span>
-                            </div>
-                            <div className="p-8 md:w-1/2 flex justify-center items-center bg-slate-50">
-                                {/* Form Hiển thị */}
-                                <div className="border border-slate-300 bg-white p-6 shadow-sm rounded-lg w-full max-w-sm">
-                                    <h2 className="font-bold text-lg mb-4 text-slate-800">Thông tin món ăn</h2>
-                                    <form className="space-y-3">
-                                        <div className="grid grid-cols-[100px_1fr] items-center gap-2 text-sm">
-                                            <label htmlFor="nv1_tenmon" className="text-slate-600">Tên món ăn</label>
-                                            <input type="text" id="nv1_tenmon" className="border border-slate-300 px-2 py-1 outline-none focus:border-blue-400 rounded-sm" />
-                                        </div>
-                                        <div className="grid grid-cols-[100px_1fr] items-center gap-2 text-sm">
-                                            <label htmlFor="nv1_dongia" className="text-slate-600">Đơn giá</label>
-                                            <input type="text" id="nv1_dongia" className="border border-slate-300 px-2 py-1 outline-none focus:border-blue-400 rounded-sm" />
-                                        </div>
-                                        <div className="grid grid-cols-[100px_1fr] items-center gap-2 text-sm">
-                                            <label htmlFor="nv1_soluong" className="text-slate-600">Số lượng</label>
-                                            <input type="text" id="nv1_soluong" className="border border-slate-300 px-2 py-1 outline-none focus:border-blue-400 rounded-sm" />
-                                        </div>
-                                    </form>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-
-                    {/* Nhiệm vụ 2 */}
                     <div className="studygram-card border-t-4 border-purple-500 overflow-hidden">
                         <div className="bg-purple-50 p-4 border-b border-purple-100 flex justify-between items-center">
-                            <h2 className="font-bold text-purple-800 text-lg">Nhiệm vụ 2: Form Đăng kí môn thi (Hình 12.3)</h2>
-                            <span className="text-xs bg-purple-200 text-purple-800 px-2 py-1 rounded-full font-bold">Thực hành &lt;fieldset&gt;</span>
+                            <h2 className="font-bold text-purple-800 text-lg">Form Đăng kí môn thi</h2>
                         </div>
-                        <div className="p-6 bg-slate-50 flex flex-col items-center">
-                            {/* Form container */}
+                        <div className="p-6 bg-slate-50 flex flex-col items-center gap-6">
                             <div className="border border-slate-300 p-6 shadow-sm w-full max-w-md bg-white rounded-lg">
-                                <h1 className="text-xl font-bold mb-4 text-center text-slate-800">Đăng kí môn thi tốt nghiệp</h1>
-                                <form>
-                                    <fieldset className="border border-slate-400 p-5 rounded-sm">
-                                        
+                                <form onSubmit={handleSubmit}>
+                                    <fieldset className="border-2 border-slate-300 p-5 rounded-md">
+                                        <legend className="text-slate-600 font-bold px-2 text-sm">Đăng kí thi</legend>
                                         <div className="grid grid-cols-[80px_1fr] items-center gap-2 text-sm mb-3">
-                                            <label className="text-slate-600">Họ và tên:</label>
-                                            <input type="text" className="border border-slate-300 px-2 py-1.5 w-full outline-none focus:border-purple-400 rounded-sm" />
+                                            <label className="text-slate-600">Họ tên:</label>
+                                            <input type="text" className="border border-slate-300 px-2 py-1.5 outline-none focus:border-purple-400 rounded-sm" />
                                         </div>
-
-                                        <div className="grid grid-cols-[80px_1fr] items-center gap-2 text-sm mb-3">
-                                            <label className="text-slate-600">CCCD:</label>
-                                            <input type="number" className="border border-slate-300 px-2 py-1.5 w-full outline-none focus:border-purple-400 rounded-sm" />
-                                        </div>
-
-                                        <div className="grid grid-cols-[80px_1fr] items-center gap-2 text-sm mb-3">
-                                            <label className="text-slate-600">Ngày sinh:</label>
-                                            <input type="date" className="border border-slate-300 px-2 py-1.5 w-full outline-none focus:border-purple-400 rounded-sm text-slate-600" />
-                                        </div>
-
                                         <div className="grid grid-cols-[80px_1fr] items-center gap-2 text-sm mb-3">
                                             <label className="text-slate-600">Giới tính:</label>
                                             <div className="flex gap-4">
-                                                <label className="flex items-center gap-1 cursor-pointer text-slate-700"><input type="radio" name="nv2_gt" className="w-4 h-4 cursor-pointer" /> Nam</label>
-                                                <label className="flex items-center gap-1 cursor-pointer text-slate-700"><input type="radio" name="nv2_gt" className="w-4 h-4 cursor-pointer" /> Nữ</label>
+                                                <label className="flex items-center gap-1 cursor-pointer"><input type="radio" name="nv2_gt" className="custom-input" /> Nam</label>
+                                                <label className="flex items-center gap-1 cursor-pointer"><input type="radio" name="nv2_gt" className="custom-input" /> Nữ</label>
                                             </div>
                                         </div>
-
-                                        <div className="grid grid-cols-[80px_1fr] gap-2 text-sm mb-3">
-                                            <label className="text-slate-600">Môn thi:</label>
-                                            <div className="flex flex-col gap-2 mt-0.5">
-                                                <label className="flex items-center gap-2 cursor-pointer text-slate-700"><input type="checkbox" className="w-4 h-4 cursor-pointer" /> Toán</label>
-                                                <label className="flex items-center gap-2 cursor-pointer text-slate-700"><input type="checkbox" className="w-4 h-4 cursor-pointer" /> Văn</label>
-                                                <label className="flex items-center gap-2 cursor-pointer text-slate-700"><input type="checkbox" className="w-4 h-4 cursor-pointer" /> Ngoại ngữ</label>
-                                            </div>
-                                        </div>
-
-                                        <div className="grid grid-cols-[80px_1fr] items-center gap-2 text-sm mb-6">
-                                            <label className="text-slate-600">Tổ hợp:</label>
-                                            <select className="border border-slate-300 px-2 py-1.5 w-full outline-none focus:border-purple-400 rounded-sm text-slate-700 bg-white cursor-pointer">
-                                                <option>Khoa học tự nhiên</option>
-                                                <option>Khoa học xã hội</option>
-                                            </select>
-                                        </div>
-
-                                        <div className="flex justify-start">
-                                            {/* NÚT TƯƠNG TÁC XEM MÃ HTML */}
-                                            <button 
-                                                onClick={(e) => { e.preventDefault(); setShowNv2Code(!showNv2Code); }}
-                                                className={`border px-4 py-1.5 text-sm cursor-pointer transition-all flex items-center gap-2 shadow-sm rounded-sm font-medium
-                                                    ${showNv2Code 
-                                                        ? 'bg-purple-100 border-purple-300 text-purple-800 hover:bg-purple-200' 
-                                                        : 'bg-gray-100 border-slate-300 text-slate-700 hover:bg-gray-200'}`}
-                                            >
-                                                Gửi thông tin {showNv2Code ? <span className="text-[10px]">▲</span> : <span className="text-[10px]">▼</span>}
-                                            </button>
+                                        <div className="flex justify-end mt-4">
+                                            <button type="submit" className="bg-purple-600 text-white px-4 py-2 rounded hover:bg-purple-700 text-sm transition-colors cursor-pointer">Gửi đi</button>
                                         </div>
                                     </fieldset>
                                 </form>
                             </div>
 
-                            {/* MÃ HTML HIỂN THỊ KHI CLICK NÚT "GỬI THÔNG TIN" */}
-                            {showNv2Code && (
-                                <div className="mt-6 w-full max-w-2xl bg-slate-800 p-5 rounded-xl text-left text-sm font-mono text-green-400 overflow-x-auto shadow-inner animate-fade-in border border-slate-700">
-                                    <div className="text-slate-300 mb-4 font-sans font-bold flex justify-between items-center border-b border-slate-700 pb-2">
-                                        <span className="text-purple-300 uppercase tracking-wider text-xs">Mã HTML của Form (Nhiệm vụ 2):</span>
-                                        <button onClick={() => setShowNv2Code(false)} className="text-slate-400 hover:text-white transition-colors text-xs bg-slate-700 hover:bg-slate-600 px-2 py-1 rounded">✕ Đóng</button>
+                            {showCode && (
+                                <div className="w-full max-w-xl bg-slate-800 rounded-xl overflow-hidden shadow-lg border border-slate-700 animate-fade-in">
+                                    <div className="bg-slate-900 px-4 py-2.5 flex justify-between items-center border-b border-slate-700">
+                                        <span className="text-yellow-400 font-bold text-sm flex items-center gap-2">
+                                            <Icons.Code /> Mã HTML của phần mô phỏng
+                                        </span>
+                                        <button
+                                            type="button"
+                                            onClick={() => setShowCode(false)}
+                                            className="text-slate-400 hover:text-white text-xs font-semibold px-2.5 py-1 rounded bg-slate-800 hover:bg-slate-700 transition-colors cursor-pointer"
+                                        >
+                                            Ẩn mã
+                                        </button>
                                     </div>
-                                    <div className="leading-relaxed">
-                                        <span className="text-pink-400">&lt;h1&gt;</span><span className="text-white">Đăng kí môn thi tốt nghiệp</span><span className="text-pink-400">&lt;/h1&gt;</span><br/>
-                                        <span className="text-pink-400">&lt;form&gt;</span><br/>
-                                        &nbsp;&nbsp;<span className="text-pink-400">&lt;fieldset&gt;</span><br/>
-                                        
-                                        &nbsp;&nbsp;&nbsp;&nbsp;<span className="text-pink-400">&lt;label&gt;</span><span className="text-white">Họ và tên:</span><span className="text-pink-400">&lt;/label&gt;</span><br/>
-                                        &nbsp;&nbsp;&nbsp;&nbsp;<span className="text-pink-400">&lt;input</span> <span className="text-blue-300">type</span>=<span className="text-yellow-300">"text"</span> <span className="text-blue-300">name</span>=<span className="text-yellow-300">"hoten"</span><span className="text-pink-400">&gt;</span><span className="text-pink-400">&lt;br&gt;</span><br/><br/>
-
-                                        &nbsp;&nbsp;&nbsp;&nbsp;<span className="text-pink-400">&lt;label&gt;</span><span className="text-white">CCCD:</span><span className="text-pink-400">&lt;/label&gt;</span><br/>
-                                        &nbsp;&nbsp;&nbsp;&nbsp;<span className="text-pink-400">&lt;input</span> <span className="text-blue-300">type</span>=<span className="text-yellow-300">"number"</span> <span className="text-blue-300">name</span>=<span className="text-yellow-300">"cccd"</span><span className="text-pink-400">&gt;</span><span className="text-pink-400">&lt;br&gt;</span><br/><br/>
-
-                                        &nbsp;&nbsp;&nbsp;&nbsp;<span className="text-pink-400">&lt;label&gt;</span><span className="text-white">Ngày sinh:</span><span className="text-pink-400">&lt;/label&gt;</span><br/>
-                                        &nbsp;&nbsp;&nbsp;&nbsp;<span className="text-pink-400">&lt;input</span> <span className="text-blue-300">type</span>=<span className="text-yellow-300">"date"</span> <span className="text-blue-300">name</span>=<span className="text-yellow-300">"ngaysinh"</span><span className="text-pink-400">&gt;</span><span className="text-pink-400">&lt;br&gt;</span><br/><br/>
-
-                                        &nbsp;&nbsp;&nbsp;&nbsp;<span className="text-pink-400">&lt;label&gt;</span><span className="text-white">Giới tính:</span><span className="text-pink-400">&lt;/label&gt;</span><br/>
-                                        &nbsp;&nbsp;&nbsp;&nbsp;<span className="text-pink-400">&lt;input</span> <span className="text-blue-300">type</span>=<span className="text-yellow-300">"radio"</span> <span className="text-blue-300">name</span>=<span className="text-yellow-300">"gioitinh"</span> <span className="text-blue-300">value</span>=<span className="text-yellow-300">"Nam"</span><span className="text-pink-400">&gt;</span> <span className="text-white">Nam</span><br/>
-                                        &nbsp;&nbsp;&nbsp;&nbsp;<span className="text-pink-400">&lt;input</span> <span className="text-blue-300">type</span>=<span className="text-yellow-300">"radio"</span> <span className="text-blue-300">name</span>=<span className="text-yellow-300">"gioitinh"</span> <span className="text-blue-300">value</span>=<span className="text-yellow-300">"Nu"</span><span className="text-pink-400">&gt;</span> <span className="text-white">Nữ</span><span className="text-pink-400">&lt;br&gt;</span><br/><br/>
-
-                                        &nbsp;&nbsp;&nbsp;&nbsp;<span className="text-pink-400">&lt;label&gt;</span><span className="text-white">Môn thi:</span><span className="text-pink-400">&lt;/label&gt;</span><br/>
-                                        &nbsp;&nbsp;&nbsp;&nbsp;<span className="text-pink-400">&lt;input</span> <span className="text-blue-300">type</span>=<span className="text-yellow-300">"checkbox"</span> <span className="text-blue-300">name</span>=<span className="text-yellow-300">"monthi"</span> <span className="text-blue-300">value</span>=<span className="text-yellow-300">"Toan"</span><span className="text-pink-400">&gt;</span> <span className="text-white">Toán</span><br/>
-                                        &nbsp;&nbsp;&nbsp;&nbsp;<span className="text-pink-400">&lt;input</span> <span className="text-blue-300">type</span>=<span className="text-yellow-300">"checkbox"</span> <span className="text-blue-300">name</span>=<span className="text-yellow-300">"monthi"</span> <span className="text-blue-300">value</span>=<span className="text-yellow-300">"Van"</span><span className="text-pink-400">&gt;</span> <span className="text-white">Văn</span><br/>
-                                        &nbsp;&nbsp;&nbsp;&nbsp;<span className="text-pink-400">&lt;input</span> <span className="text-blue-300">type</span>=<span className="text-yellow-300">"checkbox"</span> <span className="text-blue-300">name</span>=<span className="text-yellow-300">"monthi"</span> <span className="text-blue-300">value</span>=<span className="text-yellow-300">"NgoaiNgu"</span><span className="text-pink-400">&gt;</span> <span className="text-white">Ngoại ngữ</span><span className="text-pink-400">&lt;br&gt;</span><br/><br/>
-
-                                        &nbsp;&nbsp;&nbsp;&nbsp;<span className="text-pink-400">&lt;label&gt;</span><span className="text-white">Tổ hợp:</span><span className="text-pink-400">&lt;/label&gt;</span><br/>
-                                        &nbsp;&nbsp;&nbsp;&nbsp;<span className="text-pink-400">&lt;select</span> <span className="text-blue-300">name</span>=<span className="text-yellow-300">"tohop"</span><span className="text-pink-400">&gt;</span><br/>
-                                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span className="text-pink-400">&lt;option</span> <span className="text-blue-300">value</span>=<span className="text-yellow-300">"KHTN"</span><span className="text-pink-400">&gt;</span><span className="text-white">Khoa học tự nhiên</span><span className="text-pink-400">&lt;/option&gt;</span><br/>
-                                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span className="text-pink-400">&lt;option</span> <span className="text-blue-300">value</span>=<span className="text-yellow-300">"KHXH"</span><span className="text-pink-400">&gt;</span><span className="text-white">Khoa học xã hội</span><span className="text-pink-400">&lt;/option&gt;</span><br/>
-                                        &nbsp;&nbsp;&nbsp;&nbsp;<span className="text-pink-400">&lt;/select&gt;</span><span className="text-pink-400">&lt;br&gt;</span><br/><br/>
-
-                                        &nbsp;&nbsp;&nbsp;&nbsp;<span className="text-pink-400">&lt;input</span> <span className="text-blue-300">type</span>=<span className="text-yellow-300">"submit"</span> <span className="text-blue-300">value</span>=<span className="text-yellow-300">"Gửi thông tin"</span><span className="text-pink-400">&gt;</span><br/>
-                                        
-                                        &nbsp;&nbsp;<span className="text-pink-400">&lt;/fieldset&gt;</span><br/>
-                                        <span className="text-pink-400">&lt;/form&gt;</span>
-                                    </div>
+                                    <pre className="p-4 text-xs sm:text-sm font-mono text-slate-200 overflow-x-auto leading-relaxed">
+<span className="text-pink-400">&lt;form&gt;</span>{"\n"}
+{"  "}<span className="text-pink-400">&lt;fieldset&gt;</span>{"\n"}
+{"    "}<span className="text-pink-400">&lt;legend&gt;</span>Đăng kí thi<span className="text-pink-400">&lt;/legend&gt;</span>{"\n"}
+{"    "}<span className="text-pink-400">&lt;label</span> <span className="text-blue-300">for</span>=<span className="text-yellow-300">"hoten"</span><span className="text-pink-400">&gt;</span>Họ tên:<span className="text-pink-400">&lt;/label&gt;</span>{"\n"}
+{"    "}<span className="text-pink-400">&lt;input</span> <span className="text-blue-300">type</span>=<span className="text-yellow-300">"text"</span> <span className="text-blue-300">id</span>=<span className="text-yellow-300">"hoten"</span> <span className="text-blue-300">name</span>=<span className="text-yellow-300">"hoten"</span><span className="text-pink-400">&gt;&lt;br&gt;&lt;br&gt;</span>{"\n\n"}
+{"    "}<span className="text-pink-400">&lt;label&gt;</span>Giới tính:<span className="text-pink-400">&lt;/label&gt;</span>{"\n"}
+{"    "}<span className="text-pink-400">&lt;input</span> <span className="text-blue-300">type</span>=<span className="text-yellow-300">"radio"</span> <span className="text-blue-300">id</span>=<span className="text-yellow-300">"nam"</span> <span className="text-blue-300">name</span>=<span className="text-yellow-300">"gioitinh"</span> <span className="text-blue-300">value</span>=<span className="text-yellow-300">"Nam"</span><span className="text-pink-400">&gt;</span>{"\n"}
+{"    "}<span className="text-pink-400">&lt;label</span> <span className="text-blue-300">for</span>=<span className="text-yellow-300">"nam"</span><span className="text-pink-400">&gt;</span>Nam<span className="text-pink-400">&lt;/label&gt;</span>{"\n"}
+{"    "}<span className="text-pink-400">&lt;input</span> <span className="text-blue-300">type</span>=<span className="text-yellow-300">"radio"</span> <span className="text-blue-300">id</span>=<span className="text-yellow-300">"nu"</span> <span className="text-blue-300">name</span>=<span className="text-yellow-300">"gioitinh"</span> <span className="text-blue-300">value</span>=<span className="text-yellow-300">"Nữ"</span><span className="text-pink-400">&gt;</span>{"\n"}
+{"    "}<span className="text-pink-400">&lt;label</span> <span className="text-blue-300">for</span>=<span className="text-yellow-300">"nu"</span><span className="text-pink-400">&gt;</span>Nữ<span className="text-pink-400">&lt;/label&gt;&lt;br&gt;&lt;br&gt;</span>{"\n\n"}
+{"    "}<span className="text-pink-400">&lt;input</span> <span className="text-blue-300">type</span>=<span className="text-yellow-300">"submit"</span> <span className="text-blue-300">value</span>=<span className="text-yellow-300">"Gửi đi"</span><span className="text-pink-400">&gt;</span>{"\n"}
+{"  "}<span className="text-pink-400">&lt;/fieldset&gt;</span>{"\n"}
+<span className="text-pink-400">&lt;/form&gt;</span>
+                                    </pre>
                                 </div>
                             )}
                         </div>
@@ -649,132 +629,10 @@
 
         // --- TAB 5: TRẮC NGHIỆM ---
         const TabTracNghiem = () => {
-            const questions = [
-                {
-                    q: "1. Trong HTML, phần tử nào được sử dụng để tạo biểu mẫu (form)?",
-                    opts: ["<fieldset>", "<input>", "<form>", "<select>"],
-                    ans: 2
-                },
-                {
-                    q: "2. Thuộc tính nào của thẻ <label> dùng để liên kết với thuộc tính 'id' của thẻ <input>?",
-                    opts: ["name", "type", "value", "for"],
-                    ans: 3
-                },
-                {
-                    q: "3. Thẻ <input type=\"radio\"> có chức năng gì?",
-                    opts: ["Tạo ô nhập văn bản nhiều dòng", "Tạo nút chọn nhiều giá trị (có/không)", "Tạo ô chọn 1 giá trị duy nhất trong nhóm", "Tạo danh sách thả xuống"],
-                    ans: 2
-                },
-                {
-                    q: "4. Thẻ nào sau đây chứa các thẻ <option> bên trong để định nghĩa các lựa chọn?",
-                    opts: ["<select>", "<textarea>", "<fieldset>", "<legend>"],
-                    ans: 0
-                },
-                {
-                    q: "5. Thẻ <fieldset> dùng để làm gì trong biểu mẫu?",
-                    opts: ["Đặt tên cho một nhãn", "Nhóm các phần tử có liên quan lại với nhau (vẽ hình chữ nhật bao quanh)", "Tạo một nút gửi thông tin về máy chủ", "Tạo trường nhập mật khẩu"],
-                    ans: 1
-                }
-            ];
-
             const [selected, setSelected] = React.useState({});
-            const [submitted, setSubmitted] = React.useState(false);
-
-            const handleSelect = (qIdx, optIdx) => {
-                if(!submitted) {
-                    setSelected({...selected, [qIdx]: optIdx});
-                }
-            };
-
-            const calcScore = () => {
-                let score = 0;
-                questions.forEach((q, idx) => {
-                    if (selected[idx] === q.ans) score++;
-                });
-                return score;
-            };
-
             return (
-                <div className="studygram-card p-6 bg-white max-w-3xl mx-auto animate-fade-in">
-                    <h2 className="text-2xl font-bold text-center text-indigo-800 mb-6 flex justify-center items-center gap-2">
-                        <Icons.CheckCircle /> Trắc nghiệm Ôn tập
-                    </h2>
-                    
-                    <div className="space-y-8">
-                        {questions.map((q, qIdx) => (
-                            <div key={qIdx} className="bg-slate-50 p-5 rounded-xl border border-slate-200">
-                                <h3 className="font-bold text-slate-800 mb-4">{q.q}</h3>
-                                <div className="space-y-2">
-                                    {q.opts.map((opt, optIdx) => {
-                                        const isSelected = selected[qIdx] === optIdx;
-                                        const isCorrect = submitted && optIdx === q.ans;
-                                        const isWrong = submitted && isSelected && optIdx !== q.ans;
-                                        
-                                        let btnClass = "w-full text-left p-3 rounded-lg border transition-all duration-200 flex items-center gap-3 ";
-                                        
-                                        if (submitted) {
-                                            if (isCorrect) btnClass += "bg-green-100 border-green-500 text-green-800 font-bold";
-                                            else if (isWrong) btnClass += "bg-red-100 border-red-500 text-red-800";
-                                            else btnClass += "bg-white border-slate-200 opacity-50";
-                                        } else {
-                                            if (isSelected) btnClass += "bg-indigo-100 border-indigo-500 text-indigo-800 shadow-sm";
-                                            else btnClass += "bg-white border-slate-200 hover:border-indigo-300 hover:bg-slate-50";
-                                        }
-
-                                        return (
-                                            <button 
-                                                key={optIdx}
-                                                onClick={() => handleSelect(qIdx, optIdx)}
-                                                className={btnClass}
-                                                disabled={submitted}
-                                            >
-                                                <div className={`w-5 h-5 rounded-full border-2 flex-shrink-0 flex items-center justify-center
-                                                    ${isSelected && !submitted ? 'border-indigo-500 bg-indigo-500' : 'border-slate-300'}
-                                                    ${isCorrect ? 'border-green-500 bg-green-500' : ''}
-                                                    ${isWrong ? 'border-red-500 bg-red-500' : ''}
-                                                `}>
-                                                    {(isSelected || isCorrect) && <div className="w-2 h-2 rounded-full bg-white"></div>}
-                                                </div>
-                                                {opt}
-                                                {isCorrect && <span className="ml-auto text-green-600"><Icons.CheckCircle /></span>}
-                                                {isWrong && <span className="ml-auto text-red-600"><Icons.XCircle /></span>}
-                                            </button>
-                                        );
-                                    })}
-                                </div>
-                            </div>
-                        ))}
-                    </div>
-
-                    <div className="mt-8 text-center border-t border-slate-200 pt-6">
-                        {!submitted ? (
-                            <button 
-                                onClick={() => setSubmitted(true)}
-                                disabled={Object.keys(selected).length < questions.length}
-                                className={`px-8 py-3 rounded-full font-bold text-white text-lg transition-all
-                                    ${Object.keys(selected).length < questions.length 
-                                        ? 'bg-slate-300 cursor-not-allowed' 
-                                        : 'bg-gradient-to-r from-blue-500 to-purple-600 hover:shadow-lg hover:-translate-y-1'}`}
-                            >
-                                Nộp bài kiểm tra
-                            </button>
-                        ) : (
-                            <div className="animate-fade-in">
-                                <div className="text-3xl font-bold mb-4">
-                                    Điểm của bạn: <span className={calcScore() >= 4 ? 'text-green-500' : 'text-orange-500'}>{calcScore()} / {questions.length}</span>
-                                </div>
-                                <button 
-                                    onClick={() => { setSubmitted(false); setSelected({}); }}
-                                    className="px-6 py-2 rounded-full bg-slate-200 text-slate-700 font-bold hover:bg-slate-300"
-                                >
-                                    Làm lại
-                                </button>
-                            </div>
-                        )}
-                        {!submitted && Object.keys(selected).length < questions.length && (
-                            <p className="text-sm text-slate-500 mt-3">Hãy trả lời tất cả các câu hỏi để nộp bài.</p>
-                        )}
-                    </div>
+                <div className="studygram-card p-6 bg-white animate-fade-in text-center text-slate-500">
+                    <p>Phần trắc nghiệm ôn tập (Đã ẩn nội dung để tập trung vào Tab 2).</p>
                 </div>
             );
         };

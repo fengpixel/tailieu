@@ -1,0 +1,4573 @@
+<!DOCTYPE html>
+<html lang="vi" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Thực Hành CSDL Quản Lý Học Sinh (QLHS) — Bài 14: SQL</title>
+  
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet" />
+
+  <style>
+    /* ==========================================================================
+       DESIGN TOKENS (UI/UX PRO MAX) - HIỆN ĐẠI, THỰC TẾ, DỄ NHÌN
+       ========================================================================== */
+    :root {
+      --font-sans: 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+      --font-mono: 'JetBrains Mono', 'SFMono-Regular', Consolas, monospace;
+
+      --sp-1: 4px;
+      --sp-2: 8px;
+      --sp-3: 12px;
+      --sp-4: 16px;
+      --sp-5: 20px;
+      --sp-6: 24px;
+
+      --radius-sm: 6px;
+      --radius-md: 8px;
+      --radius-lg: 12px;
+      --radius-full: 9999px;
+
+      --transition-fast: 150ms ease;
+      --touch-min: 44px;
+
+      /* Bảng màu Tô sáng cú pháp SQL (SQL Syntax Highlighting Tokens) */
+      --syn-bg: #0f172a;
+      --syn-gutter-bg: #0b1120;
+      --syn-gutter-text: #475569;
+      --syn-default: #e2e8f0;
+      --syn-comment: #64748b;      /* Xám nghiêng: Chú thích -- */
+      --syn-keyword: #38bdf8;      /* Xanh dương sáng: CREATE, SELECT, FROM, WHERE... */
+      --syn-type: #c084fc;         /* Tím sáng: INT, VARCHAR, CHAR, DATE, REAL, AVG()... */
+      --syn-table: #fbbf24;        /* Vàng hổ phách: QLHS, HOCSINH, LOP, MONHOC, KETQUA */
+      --syn-field: #93c5fd;        /* Xanh lam nhạt: Stt, Hoten, Malop, Mamh, Diem... */
+      --syn-string: #4ade80;       /* Xanh lá: '11A1', 'Lê Minh Anh', '2008-05-14' */
+      --syn-number: #fb923c;       /* Cam sáng: 42, 9.5, 8.5, 1, 2 */
+      --syn-operator: #94a3b8;     /* Dấu câu & Toán tử: ; ( ) , = >= */
+    }
+
+    [data-theme="light"] {
+      --bg-page: #f8fafc;
+      --bg-surface: #ffffff;
+      --bg-subtle: #f1f5f9;
+      --bg-hover: #e2e8f0;
+
+      --border-subtle: #e2e8f0;
+      --border-strong: #cbd5e1;
+      --border-focus: #2563eb;
+
+      --text-main: #0f172a;
+      --text-secondary: #334155;
+      --text-muted: #64748b;
+
+      --color-primary: #2563eb;
+      --color-primary-hover: #1d4ed8;
+      --color-primary-subtle: #eff6ff;
+
+      --color-success: #16a34a;
+      --color-success-bg: #f0fdf4;
+      --color-success-border: #bbf7d0;
+
+      --color-danger: #dc2626;
+      --color-danger-bg: #fef2f2;
+      --color-danger-border: #fecaca;
+
+      --badge-ddl-bg: #e0f2fe;
+      --badge-ddl-text: #0369a1;
+      --badge-dml-bg: #dcfce7;
+      --badge-dml-text: #15803d;
+      --badge-dcl-bg: #fef3c7;
+      --badge-dcl-text: #b45309;
+
+      --shadow-sm: 0 1px 2px 0 rgba(0, 0, 0, 0.05);
+      --shadow-card: 0 1px 3px 0 rgba(0, 0, 0, 0.07), 0 1px 2px -1px rgba(0, 0, 0, 0.07);
+      --shadow-modal: 0 20px 25px -5px rgba(15, 23, 42, 0.18), 0 8px 10px -6px rgba(15, 23, 42, 0.1);
+
+      --schema-bg: #ffffff;
+      --schema-border: #cbd5e1;
+      --schema-header-bg: #f1f5f9;
+      --schema-pk-text: #b45309;
+      --schema-pk-bg: #fef3c7;
+    }
+
+    [data-theme="dark"] {
+      --bg-page: #0b0f19;
+      --bg-surface: #111827;
+      --bg-subtle: #1f2937;
+      --bg-hover: #374151;
+
+      --border-subtle: #1f2937;
+      --border-strong: #374151;
+      --border-focus: #3b82f6;
+
+      --text-main: #f9fafb;
+      --text-secondary: #cbd5e1;
+      --text-muted: #9ca3af;
+
+      --color-primary: #3b82f6;
+      --color-primary-hover: #2563eb;
+      --color-primary-subtle: #1e293b;
+
+      --color-success: #22c55e;
+      --color-success-bg: rgba(22, 163, 74, 0.12);
+      --color-success-border: rgba(34, 197, 94, 0.35);
+
+      --color-danger: #f87171;
+      --color-danger-bg: rgba(220, 38, 38, 0.12);
+      --color-danger-border: rgba(248, 113, 113, 0.35);
+
+      --badge-ddl-bg: #0c4a6e;
+      --badge-ddl-text: #38bdf8;
+      --badge-dml-bg: #14532d;
+      --badge-dml-text: #4ade80;
+      --badge-dcl-bg: #78350f;
+      --badge-dcl-text: #fcd34d;
+
+      --shadow-sm: 0 1px 2px 0 rgba(0, 0, 0, 0.3);
+      --shadow-card: 0 1px 3px 0 rgba(0, 0, 0, 0.4);
+      --shadow-modal: 0 20px 25px -5px rgba(0, 0, 0, 0.6);
+
+      --schema-bg: #111827;
+      --schema-border: #374151;
+      --schema-header-bg: #1f2937;
+      --schema-pk-text: #fbbf24;
+      --schema-pk-bg: #451a03;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        transition-duration: 0.01ms !important;
+      }
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: var(--font-sans);
+      font-size: 15px;
+      line-height: 1.5;
+      background-color: var(--bg-page);
+      color: var(--text-main);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    button:focus-visible,
+    textarea:focus-visible,
+    input:focus-visible,
+    select:focus-visible {
+      outline: 2px solid var(--border-focus);
+      outline-offset: 2px;
+    }
+
+    .icon {
+      width: 18px;
+      height: 18px;
+      stroke-width: 2;
+      stroke: currentColor;
+      fill: none;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+      flex-shrink: 0;
+    }
+
+    /* ==========================================================================
+       HEADER (LUÔN NẰM TRÊN 1 DÒNG NGANG HÀNG VỚI TIÊU ĐỀ TRANG)
+       ========================================================================== */
+    .top-header {
+      background-color: var(--bg-surface);
+      border-bottom: 1px solid var(--border-subtle);
+      padding: 10px var(--sp-5);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: nowrap;
+      gap: var(--sp-3);
+      position: sticky;
+      top: 0;
+      z-index: 40;
+    }
+
+    .brand-wrap {
+      display: flex;
+      align-items: center;
+      gap: var(--sp-3);
+      min-width: 0;
+      flex: 1;
+    }
+
+    .brand-logo {
+      width: 36px;
+      height: 36px;
+      border-radius: var(--radius-md);
+      background-color: var(--color-primary);
+      color: #ffffff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 700;
+      font-size: 13px;
+      flex-shrink: 0;
+    }
+
+    .brand-text {
+      min-width: 0;
+    }
+
+    .brand-text h1 {
+      font-size: 16px;
+      font-weight: 700;
+      color: var(--text-main);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      line-height: 1.25;
+    }
+
+    .brand-text p {
+      font-size: 12px;
+      color: var(--text-muted);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      line-height: 1.25;
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: nowrap;
+      flex-shrink: 0;
+    }
+
+    .sql-group-badges {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      margin-right: 4px;
+      flex-shrink: 0;
+    }
+
+    @media (max-width: 1020px) {
+      .sql-group-badges { display: none; }
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      padding: 4px 8px;
+      border-radius: var(--radius-sm);
+      font-size: 11.5px;
+      font-weight: 600;
+      white-space: nowrap;
+    }
+    .badge-ddl { background-color: var(--badge-ddl-bg); color: var(--badge-ddl-text); }
+    .badge-dml { background-color: var(--badge-dml-bg); color: var(--badge-dml-text); }
+    .badge-dcl { background-color: var(--badge-dcl-bg); color: var(--badge-dcl-text); }
+
+    .header-btn {
+      min-height: 36px;
+      padding: 0 10px;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--border-strong);
+      background-color: var(--bg-surface);
+      color: var(--text-secondary);
+      font-family: var(--font-sans);
+      font-size: 12.5px;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      white-space: nowrap;
+      transition: background-color var(--transition-fast), border-color var(--transition-fast);
+    }
+    .header-btn:hover {
+      background-color: var(--bg-subtle);
+      color: var(--text-main);
+    }
+
+    .api-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: var(--radius-full);
+      background-color: var(--text-muted);
+    }
+    .api-dot.connected {
+      background-color: var(--color-success);
+      box-shadow: 0 0 0 3px rgba(22, 163, 74, 0.2);
+    }
+
+    /* ==========================================================================
+       3-COLUMN WORKSPACE
+       ========================================================================== */
+    .app-workspace {
+      display: grid;
+      grid-template-columns: 300px minmax(0, 1fr) 435px;
+      gap: var(--sp-4);
+      padding: var(--sp-4) var(--sp-5);
+      max-width: 1840px;
+      width: 100%;
+      margin: 0 auto;
+      flex: 1;
+      align-items: start;
+    }
+
+    @media (max-width: 1160px) {
+      .app-workspace {
+        grid-template-columns: 290px minmax(0, 1fr);
+      }
+      .col-schema {
+        grid-column: 1 / -1;
+      }
+    }
+
+    @media (max-width: 920px) {
+      .app-workspace {
+        grid-template-columns: 1fr;
+        padding: var(--sp-3);
+      }
+    }
+
+    .ui-panel {
+      background-color: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-card);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    .panel-header {
+      padding: var(--sp-3) var(--sp-4);
+      background-color: var(--bg-surface);
+      border-bottom: 1px solid var(--border-subtle);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-weight: 600;
+      font-size: 14px;
+      color: var(--text-main);
+      gap: var(--sp-2);
+    }
+
+    .panel-header-title {
+      display: flex;
+      align-items: center;
+      gap: var(--sp-2);
+    }
+
+    /* ==========================================================================
+       CỘT 1: LỘ TRÌNH 13 BƯỚC
+       ========================================================================== */
+    .progress-bar-container {
+      padding: var(--sp-3) var(--sp-4);
+      background-color: var(--bg-subtle);
+      border-bottom: 1px solid var(--border-subtle);
+    }
+
+    .progress-labels {
+      display: flex;
+      justify-content: space-between;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-secondary);
+      margin-bottom: var(--sp-1);
+    }
+
+    .progress-track {
+      height: 6px;
+      background-color: var(--border-strong);
+      border-radius: var(--radius-full);
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      background-color: var(--color-primary);
+      transition: width 200ms ease;
+    }
+
+    .step-nav-list {
+      display: block;
+      padding: var(--sp-2);
+      overflow-y: auto;
+      max-height: calc(100vh - 185px);
+    }
+
+    .step-item-btn {
+      display: flex;
+      align-items: flex-start;
+      gap: var(--sp-3);
+      width: 100%;
+      height: auto;
+      min-height: 54px;
+      margin-bottom: 6px;
+      padding: 10px 12px;
+      border-radius: var(--radius-md);
+      border: 1px solid transparent;
+      background-color: transparent;
+      color: var(--text-main);
+      font-family: var(--font-sans);
+      text-align: left;
+      cursor: pointer;
+      overflow: hidden;
+      transition: background-color var(--transition-fast), border-color var(--transition-fast);
+    }
+    .step-item-btn:last-child {
+      margin-bottom: 0;
+    }
+
+    .step-item-btn:hover {
+      background-color: var(--bg-subtle);
+    }
+
+    .step-item-btn[aria-current="step"] {
+      background-color: var(--color-primary-subtle);
+      border-color: var(--color-primary);
+    }
+
+    .step-number {
+      width: 24px;
+      height: 24px;
+      border-radius: var(--radius-full);
+      background-color: var(--bg-subtle);
+      border: 1px solid var(--border-strong);
+      color: var(--text-secondary);
+      font-size: 12px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      margin-top: 1px;
+    }
+
+    .step-item-btn[aria-current="step"] .step-number {
+      background-color: var(--color-primary);
+      border-color: var(--color-primary);
+      color: #ffffff;
+    }
+
+    .step-item-btn.is-completed .step-number {
+      background-color: var(--color-success);
+      border-color: var(--color-success);
+      color: #ffffff;
+    }
+
+    .step-item-btn.is-locked-dim {
+      opacity: 0.36;
+      filter: grayscale(0.35);
+      cursor: not-allowed;
+      pointer-events: none;
+    }
+
+    .step-item-text {
+      flex: 1;
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+
+    .step-item-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: var(--sp-2);
+    }
+
+    .step-item-title {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text-main);
+      line-height: 1.35;
+      word-break: break-word;
+    }
+
+    .step-tag-pill {
+      font-size: 10px;
+      font-family: var(--font-mono);
+      font-weight: 600;
+      padding: 2px 6px;
+      border-radius: 4px;
+      text-transform: uppercase;
+      flex-shrink: 0;
+      line-height: 1.2;
+    }
+
+    .step-item-summary {
+      font-size: 12px;
+      color: var(--text-muted);
+      line-height: 1.4;
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+
+    /* ==========================================================================
+       CỘT 2: TRÌNH SOẠN THẢO SQL CÓ TÔ MÀU CÚ PHÁP (SYNTAX HIGHLIGHTING)
+       ========================================================================== */
+    .center-col {
+      display: flex;
+      flex-direction: column;
+      gap: var(--sp-4);
+    }
+
+    .theory-card {
+      background-color: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      border-left: 4px solid var(--color-primary);
+      border-radius: var(--radius-lg);
+      padding: var(--sp-4);
+      box-shadow: var(--shadow-card);
+    }
+
+    .theory-card-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: var(--sp-2);
+      gap: var(--sp-2);
+    }
+
+    .theory-card-title {
+      font-size: 16px;
+      font-weight: 700;
+      color: var(--text-main);
+    }
+
+    .theory-card-body {
+      font-size: 14px;
+      color: var(--text-secondary);
+      line-height: 1.55;
+    }
+
+    .syntax-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--sp-2);
+      margin-top: var(--sp-3);
+    }
+
+    .syntax-item {
+      background-color: var(--bg-subtle);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-sm);
+      padding: 4px 10px;
+      font-size: 12px;
+      color: var(--text-secondary);
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: all 150ms ease;
+    }
+
+    .syntax-item.is-action {
+      cursor: pointer;
+      border-color: var(--border-strong);
+      background-color: var(--bg-surface);
+    }
+    .syntax-item.is-action:hover {
+      border-color: var(--color-primary);
+      background-color: var(--color-primary-subtle);
+      color: var(--text-main);
+    }
+
+    .syntax-item code {
+      font-family: var(--font-mono);
+      font-weight: 600;
+      color: var(--color-primary);
+    }
+
+    .editor-card {
+      background-color: var(--bg-surface);
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-lg);
+      overflow: hidden;
+      box-shadow: var(--shadow-card);
+      display: flex;
+      flex-direction: column;
+    }
+
+    .nl-bar {
+      background-color: var(--bg-subtle);
+      border-bottom: 1px solid var(--border-subtle);
+      padding: 10px var(--sp-3);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .nl-input-row {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      gap: var(--sp-2);
+    }
+
+    .nl-input {
+      flex: 1;
+      min-width: 0;
+      height: 36px;
+      padding: 0 var(--sp-3);
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-strong);
+      background-color: var(--bg-surface);
+      color: var(--text-main);
+      font-family: var(--font-sans);
+      font-size: 13px;
+    }
+
+    .nl-btn {
+      height: 36px;
+      padding: 0 18px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--color-primary);
+      background-color: var(--bg-surface);
+      color: var(--color-primary);
+      font-family: var(--font-sans);
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      margin: 0 auto;
+    }
+    .nl-btn:hover {
+      background-color: var(--color-primary);
+      color: #ffffff;
+    }
+
+    .sample-queries-bar {
+      background-color: var(--bg-surface);
+      border-bottom: 1px solid var(--border-subtle);
+      padding: var(--sp-2) var(--sp-3);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      overflow-x: auto;
+    }
+
+    .sample-label {
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--text-muted);
+      white-space: nowrap;
+      margin-right: 4px;
+    }
+
+    .sample-chip {
+      height: 28px;
+      padding: 0 10px;
+      border-radius: var(--radius-full);
+      border: 1px solid var(--border-subtle);
+      background-color: var(--bg-subtle);
+      color: var(--text-secondary);
+      font-family: var(--font-mono);
+      font-size: 11px;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: all var(--transition-fast);
+    }
+    .sample-chip:hover {
+      border-color: var(--color-primary);
+      color: var(--color-primary);
+      background-color: var(--color-primary-subtle);
+    }
+
+    .editor-header {
+      background-color: var(--syn-gutter-bg);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+      padding: 8px 14px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 12px;
+      color: #94a3b8;
+      flex-wrap: wrap;
+      gap: var(--sp-2);
+    }
+
+    .file-tab {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-family: var(--font-mono);
+      color: #e2e8f0;
+      font-weight: 600;
+    }
+
+    .code-editor-shell {
+      display: flex;
+      background-color: var(--syn-bg);
+      position: relative;
+      min-height: 195px;
+    }
+
+    .line-numbers-gutter {
+      width: 42px;
+      padding: 14px 8px 14px 0;
+      background-color: var(--syn-gutter-bg);
+      border-right: 1px solid rgba(255, 255, 255, 0.07);
+      color: var(--syn-gutter-text);
+      font-family: var(--font-mono);
+      font-size: 14px;
+      line-height: 1.65;
+      text-align: right;
+      user-select: none;
+      flex-shrink: 0;
+    }
+
+    .code-overlay-container {
+      position: relative;
+      flex: 1;
+      min-height: 195px;
+      overflow: hidden;
+    }
+
+    .sql-highlight-pre,
+    .sql-highlight-pre code,
+    .sql-input-textarea {
+      font-family: var(--font-mono);
+      font-size: 14px;
+      font-weight: 400;
+      font-style: normal;
+      font-variant-ligatures: none;
+      line-height: 1.65;
+      letter-spacing: 0px;
+      tab-size: 4;
+      box-sizing: border-box;
+      white-space: pre-wrap;
+      word-wrap: break-word;
+      overflow-wrap: break-word;
+    }
+
+    .sql-highlight-pre,
+    .sql-input-textarea {
+      padding: 14px 16px;
+      margin: 0;
+      border: 0;
+      width: 100%;
+      min-height: 195px;
+      overflow-y: auto;
+      scrollbar-gutter: stable;
+    }
+
+    .sql-highlight-pre {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      color: var(--syn-default);
+      z-index: 1;
+    }
+
+    .sql-input-textarea {
+      position: relative;
+      z-index: 2;
+      display: block;
+      background: transparent;
+      color: transparent;
+      caret-color: #38bdf8;
+      resize: vertical;
+    }
+
+    .sql-input-textarea::selection {
+      background-color: rgba(56, 189, 248, 0.28);
+      color: transparent;
+    }
+
+    .tok-comment  { color: var(--syn-comment); }
+    .tok-keyword  { color: var(--syn-keyword); }
+    .tok-type     { color: var(--syn-type); }
+    .tok-table    { color: var(--syn-table); }
+    .tok-field    { color: var(--syn-field); }
+    .tok-string   { color: var(--syn-string); }
+    .tok-number   { color: var(--syn-number); }
+    .tok-operator { color: var(--syn-operator); }
+
+    .editor-footer {
+      background-color: var(--bg-surface);
+      border-top: 1px solid var(--border-subtle);
+      padding: var(--sp-3) var(--sp-4);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: var(--sp-2);
+    }
+
+    .btn-row {
+      display: flex;
+      align-items: center;
+      gap: var(--sp-2);
+      flex-wrap: wrap;
+    }
+
+    .btn {
+      min-height: var(--touch-min);
+      padding: 0 var(--sp-4);
+      border-radius: var(--radius-md);
+      font-family: var(--font-sans);
+      font-size: 14px;
+      font-weight: 600;
+      border: 1px solid transparent;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: var(--sp-2);
+      transition: background-color var(--transition-fast), border-color var(--transition-fast), opacity var(--transition-fast);
+      touch-action: manipulation;
+    }
+    .btn:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+    }
+
+    .btn-primary {
+      background-color: var(--color-primary);
+      color: #ffffff;
+    }
+    .btn-primary:hover:not(:disabled) {
+      background-color: var(--color-primary-hover);
+    }
+
+    .btn-secondary {
+      background-color: var(--bg-surface);
+      border-color: var(--border-strong);
+      color: var(--text-main);
+    }
+    .btn-secondary:hover:not(:disabled) {
+      background-color: var(--bg-subtle);
+    }
+
+    .btn-text-danger {
+      background-color: transparent;
+      color: var(--color-danger);
+    }
+    .btn-text-danger:hover {
+      background-color: var(--color-danger-bg);
+    }
+
+    .query-result-section {
+      display: none;
+      flex-direction: column;
+      gap: var(--sp-2);
+    }
+    .query-result-section.is-visible {
+      display: flex;
+    }
+
+    .query-result-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-secondary);
+    }
+
+    /* ==========================================================================
+       CỘT 3: MÔ PHỎNG DIAGRAM CƠ SỞ DỮ LIỆU (INTERACTIVE ER DIAGRAM) & DỮ LIỆU
+       ========================================================================== */
+    .col-schema {
+      display: flex;
+      flex-direction: column;
+      gap: var(--sp-4);
+    }
+
+    .db-status-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: var(--sp-2) var(--sp-4);
+      background-color: var(--bg-subtle);
+      border-bottom: 1px solid var(--border-subtle);
+      font-size: 12px;
+      font-weight: 600;
+      gap: var(--sp-2);
+      flex-wrap: wrap;
+    }
+
+    .db-online-status {
+      display: flex;
+      align-items: center;
+      gap: var(--sp-2);
+    }
+
+    .status-indicator {
+      width: 9px;
+      height: 9px;
+      border-radius: var(--radius-full);
+      background-color: var(--text-muted);
+    }
+    .status-indicator.online {
+      background-color: var(--color-success);
+      box-shadow: 0 0 0 3px rgba(22, 163, 74, 0.2);
+    }
+
+    .diagram-sim-banner {
+      margin: var(--sp-3) var(--sp-4) 0 var(--sp-4);
+      padding: 8px 12px;
+      border-radius: var(--radius-md);
+      background-color: var(--color-primary-subtle);
+      border: 1px solid rgba(37, 99, 235, 0.25);
+      font-size: 12px;
+      color: var(--text-main);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--sp-2);
+    }
+
+    .diagram-sim-left {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-weight: 600;
+    }
+
+    .sim-pulse-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background-color: var(--color-primary);
+      flex-shrink: 0;
+    }
+
+    .er-diagram-canvas {
+      position: relative;
+      margin: var(--sp-3) var(--sp-4);
+      padding: 14px 12px;
+      border-radius: var(--radius-lg);
+      border: 1px solid var(--border-strong);
+      background-color: var(--bg-page);
+      background-image: radial-gradient(var(--border-strong) 1px, transparent 1px);
+      background-size: 14px 14px;
+      overflow: hidden;
+    }
+
+    .er-svg-overlay {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 5;
+    }
+
+    .er-path-bg {
+      fill: none;
+      stroke-width: 1.8;
+      stroke-dasharray: 4 4;
+      opacity: 0.25;
+      transition: opacity 250ms ease;
+    }
+
+    .er-path-active {
+      fill: none;
+      stroke-width: 2;
+      stroke-linecap: round;
+      opacity: 0;
+      transition: opacity 250ms ease, stroke-width 200ms ease;
+    }
+    .er-path-active.is-linked {
+      opacity: 0.9;
+    }
+    .er-path-active.is-focused {
+      stroke-width: 3.2;
+      opacity: 1;
+    }
+
+    .er-path-flow {
+      fill: none;
+      stroke: #ffffff;
+      stroke-width: 2.2;
+      stroke-dasharray: 5 16;
+      opacity: 0;
+    }
+    [data-theme="light"] .er-path-flow {
+      stroke: #0f172a;
+    }
+    .er-path-flow.is-flowing {
+      opacity: 0.85;
+      animation: erDataFlow 1s linear infinite;
+    }
+
+    @keyframes erDataFlow {
+      from { stroke-dashoffset: 42; }
+      to   { stroke-dashoffset: 0; }
+    }
+
+    .er-cardinality-badge {
+      font-family: var(--font-mono);
+      font-size: 9.5px;
+      font-weight: 700;
+    }
+
+    .schema-grid-layout {
+      position: relative;
+      z-index: 2;
+      display: grid;
+      grid-template-columns: repeat(2, minmax(150px, 185px));
+      justify-content: center;
+      align-items: start;
+      column-gap: 44px;
+      row-gap: 14px;
+      max-width: 420px;
+      margin: 0 auto;
+    }
+
+    @media (max-width: 480px) {
+      .schema-grid-layout {
+        grid-template-columns: 1fr;
+        column-gap: 12px;
+      }
+      .er-svg-overlay {
+        display: none;
+      }
+    }
+
+    .schema-table-card {
+      border: 1.5px solid var(--schema-border);
+      border-radius: var(--radius-sm);
+      background-color: var(--schema-bg);
+      opacity: 0.48;
+      transition: opacity 220ms ease, border-color 220ms ease, box-shadow 220ms ease, transform 220ms ease;
+      overflow: hidden;
+    }
+
+    .schema-table-card.is-created {
+      opacity: 1;
+      border-color: #1e293b;
+      box-shadow: 0 2px 6px rgba(15, 23, 42, 0.07);
+    }
+    [data-theme="dark"] .schema-table-card.is-created {
+      border-color: #94a3b8;
+      box-shadow: 0 3px 8px rgba(0, 0, 0, 0.35);
+    }
+
+    .schema-table-card.is-highlighted {
+      border-color: var(--color-primary);
+      box-shadow: 0 0 0 2.5px rgba(37, 99, 235, 0.22);
+    }
+
+    .schema-table-card.is-pulsing {
+      animation: tableDataPulse 700ms ease;
+    }
+
+    @keyframes tableDataPulse {
+      0%   { transform: scale(1); box-shadow: 0 0 0 0 rgba(22, 163, 74, 0.5); }
+      40%  { transform: scale(1.02); box-shadow: 0 0 0 5px rgba(22, 163, 74, 0.18); }
+      100% { transform: scale(1); box-shadow: 0 0 0 0 rgba(22, 163, 74, 0); }
+    }
+
+    .schema-table-head {
+      background-color: var(--schema-header-bg);
+      border-bottom: 1.5px solid var(--schema-border);
+      padding: 4px 8px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-family: 'Times New Roman', Georgia, serif;
+      font-size: 13.5px;
+      font-weight: 700;
+      color: var(--text-main);
+    }
+
+    .schema-table-card.is-created .schema-table-head {
+      border-bottom-color: #1e293b;
+    }
+    [data-theme="dark"] .schema-table-card.is-created .schema-table-head {
+      border-bottom-color: #94a3b8;
+    }
+
+    .schema-table-state {
+      font-family: var(--font-sans);
+      font-size: 10px;
+      font-weight: 600;
+      color: var(--text-muted);
+      white-space: nowrap;
+      padding: 1px 6px;
+      border-radius: 999px;
+    }
+    .schema-table-card.is-created .schema-table-state {
+      color: var(--color-success);
+      background-color: var(--color-success-bg);
+    }
+
+    .schema-column-list {
+      list-style: none;
+      padding: 2px 0;
+      font-family: 'Times New Roman', Georgia, serif;
+      font-size: 13px;
+      line-height: 1.3;
+    }
+
+    .schema-column-list li {
+      padding: 2px 8px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 6px;
+      border-bottom: 1px dotted var(--border-subtle);
+      transition: background-color 150ms ease, opacity 200ms ease, transform 200ms ease;
+    }
+    .schema-column-list li:last-child { border-bottom: none; }
+
+    .schema-table-card:not(.is-created) .schema-column-list li {
+      opacity: 0.35;
+    }
+
+    .schema-table-card.is-revealing .schema-column-list li {
+      opacity: 0;
+      animation: fieldRevealIn 320ms ease forwards;
+    }
+
+    @keyframes fieldRevealIn {
+      from { opacity: 0; transform: translateX(-6px); }
+      to   { opacity: 1; transform: translateX(0); }
+    }
+
+    .er-path-active.is-drawing {
+      stroke-dasharray: 300;
+      stroke-dashoffset: 300;
+      animation: drawFkLine 600ms ease forwards;
+    }
+
+    @keyframes drawFkLine {
+      to { stroke-dashoffset: 0; }
+    }
+
+    .schema-column-list li.is-linked-field {
+      background-color: var(--color-primary-subtle);
+    }
+
+    .col-name {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .col-name.is-pk {
+      text-decoration: underline;
+      text-underline-offset: 3px;
+      font-weight: 700;
+      color: var(--schema-pk-text);
+    }
+
+    .col-meta {
+      display: flex;
+      align-items: center;
+      gap: 3px;
+      font-family: var(--font-mono);
+      font-size: 10.5px;
+      color: var(--text-muted);
+    }
+
+    .key-badge {
+      font-family: var(--font-sans);
+      font-size: 9.5px;
+      font-weight: 700;
+      padding: 0px 4px;
+      border-radius: 3px;
+      display: none;
+    }
+    .key-badge.visible { display: inline-block; }
+    .key-badge.pk {
+      background-color: var(--schema-pk-bg);
+      color: var(--schema-pk-text);
+      border: 1px solid currentColor;
+    }
+    .key-badge.fk {
+      background-color: #f3e8ff;
+      color: #7e22ce;
+      border: 1px solid #d8b4fe;
+    }
+
+    .table-tabs {
+      display: flex;
+      gap: 4px;
+      margin-bottom: var(--sp-2);
+      flex-wrap: wrap;
+    }
+
+    .tab-btn {
+      min-height: 34px;
+      padding: 0 var(--sp-3);
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-subtle);
+      background-color: var(--bg-subtle);
+      color: var(--text-secondary);
+      font-family: var(--font-mono);
+      font-size: 12px;
+      font-weight: 500;
+      cursor: pointer;
+    }
+    .tab-btn[aria-selected="true"] {
+      background-color: var(--color-primary);
+      color: #ffffff;
+      border-color: var(--color-primary);
+      font-weight: 600;
+    }
+
+    .table-container {
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-md);
+      overflow-x: auto;
+      background-color: var(--bg-surface);
+    }
+
+    table.data-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13px;
+      text-align: left;
+    }
+
+    table.data-table th {
+      background-color: var(--bg-subtle);
+      color: var(--text-main);
+      font-family: var(--font-mono);
+      font-weight: 600;
+      padding: 8px 10px;
+      border-bottom: 1px solid var(--border-strong);
+      white-space: nowrap;
+    }
+
+    table.data-table td {
+      padding: 8px 10px;
+      border-bottom: 1px solid var(--border-subtle);
+      color: var(--text-secondary);
+      white-space: nowrap;
+    }
+    table.data-table tr:last-child td { border-bottom: none; }
+
+    .empty-notice {
+      padding: var(--sp-4);
+      text-align: center;
+      color: var(--text-muted);
+      font-size: 13px;
+    }
+
+    .schema-results-panel {
+      padding: 0 var(--sp-4) var(--sp-4) var(--sp-4);
+      display: none;
+      flex-direction: column;
+      gap: 8px;
+      border-top: 1px solid var(--border-subtle);
+      padding-top: var(--sp-3);
+    }
+    .schema-results-panel.is-visible {
+      display: flex;
+    }
+
+    .schema-results-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--text-secondary);
+    }
+
+    .row-inserted {
+      animation: rowInsertFlash 900ms ease;
+    }
+    @keyframes rowInsertFlash {
+      0%   { background-color: rgba(22, 163, 74, 0.25); }
+      100% { background-color: transparent; }
+    }
+
+    /* ==========================================================================
+       MODAL CẤU HÌNH GEMINI API KEY & XOAY MODEL
+       ========================================================================== */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background-color: rgba(15, 23, 42, 0.55);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: var(--sp-4);
+      z-index: 100;
+    }
+    .modal-backdrop.is-open {
+      display: flex;
+    }
+
+    .modal-dialog {
+      background-color: var(--bg-surface);
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-modal);
+      width: 100%;
+      max-width: 510px;
+      overflow: hidden;
+    }
+
+    .modal-header {
+      padding: var(--sp-4);
+      border-bottom: 1px solid var(--border-subtle);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .modal-header h3 {
+      font-size: 16px;
+      font-weight: 700;
+      color: var(--text-main);
+    }
+
+    .modal-close-btn {
+      width: 32px;
+      height: 32px;
+      border-radius: var(--radius-sm);
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .modal-close-btn:hover {
+      background-color: var(--bg-subtle);
+      color: var(--text-main);
+    }
+
+    .modal-body {
+      padding: var(--sp-4);
+      display: flex;
+      flex-direction: column;
+      gap: var(--sp-3);
+      max-height: 75vh;
+      overflow-y: auto;
+    }
+
+    .form-group {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .form-label {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text-main);
+    }
+
+    .form-help {
+      font-size: 12px;
+      color: var(--text-muted);
+      line-height: 1.4;
+    }
+
+    .input-row {
+      display: flex;
+      gap: var(--sp-2);
+    }
+
+    .form-input,
+    .form-select {
+      width: 100%;
+      height: 40px;
+      padding: 0 var(--sp-3);
+      border-radius: var(--radius-md);
+      border: 1px solid var(--border-strong);
+      background-color: var(--bg-surface);
+      color: var(--text-main);
+      font-family: var(--font-sans);
+      font-size: 13px;
+    }
+
+    .rotation-box {
+      background-color: var(--bg-subtle);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-md);
+      padding: 10px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .rotation-toggle-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text-main);
+      cursor: pointer;
+    }
+
+    .rotation-queue-preview {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: var(--text-secondary);
+      line-height: 1.5;
+      word-break: break-word;
+    }
+
+    .modal-footer {
+      padding: var(--sp-3) var(--sp-4);
+      background-color: var(--bg-subtle);
+      border-top: 1px solid var(--border-subtle);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: var(--sp-2);
+    }
+  </style>
+</head>
+<body>
+
+  <!-- HEADER -->
+  <header class="top-header">
+    <div class="brand-wrap">
+      <div class="brand-logo" aria-hidden="true">SQL</div>
+      <div class="brand-text">
+        <h1>Thực Hành CSDL Quản Lý Học Sinh (QLHS)</h1>
+        <p>Tin học 11 • Bài 14: SQL - Ngôn ngữ truy vấn có cấu trúc</p>
+      </div>
+    </div>
+
+    <div class="header-actions">
+      <div class="sql-group-badges" aria-label="3 Thành phần chính của SQL">
+        <span class="badge badge-ddl">DDL (Định nghĩa)</span>
+        <span class="badge badge-dml">DML (Thao tác)</span>
+        <span class="badge badge-dcl">DCL (Kiểm soát)</span>
+      </div>
+
+      <button type="button" class="header-btn" onclick="openApiModal()" id="api-config-btn">
+        <span class="api-dot" id="api-status-dot"></span>
+        <svg class="icon" aria-hidden="true" viewBox="0 0 24 24">
+          <path d="M21 2l-2 2m-7.61 7.61a5.5 5.5 0 1 1-7.778 7.778 5.5 5.5 0 0 1 7.777-7.777zm0 0L15.5 7.5m0 0l3 3L22 7l-3-3m-3.5 3.5L19 4"></path>
+        </svg>
+        <span id="api-status-label">Cấu hình Gemini API</span>
+      </button>
+
+      <button type="button" class="header-btn" onclick="toggleTheme()" aria-label="Đổi chế độ Sáng / Tối">
+        <svg class="icon" aria-hidden="true" viewBox="0 0 24 24">
+          <circle cx="12" cy="12" r="5"></circle>
+          <line x1="12" y1="1" x2="12" y2="3"></line>
+          <line x1="12" y1="21" x2="12" y2="23"></line>
+          <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line>
+          <line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line>
+          <line x1="1" y1="12" x2="3" y2="12"></line>
+          <line x1="21" y1="12" x2="23" y2="12"></line>
+          <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line>
+          <line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line>
+        </svg>
+        <span id="theme-btn-text">Giao diện Tối</span>
+      </button>
+    </div>
+  </header>
+
+  <!-- MAIN WORKSPACE -->
+  <main class="app-workspace">
+    
+    <!-- CỘT 1: LỘ TRÌNH 13 BƯỚC -->
+    <aside class="ui-panel" aria-label="Lộ trình thực hành các bước">
+      <div class="panel-header">
+        <span class="panel-header-title">
+          <svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><line x1="8" y1="6" x2="21" y2="6"></line><line x1="8" y1="12" x2="21" y2="12"></line><line x1="8" y1="18" x2="21" y2="18"></line><line x1="3" y1="6" x2="3.01" y2="6"></line><line x1="3" y1="12" x2="3.01" y2="12"></line><line x1="3" y1="18" x2="3.01" y2="18"></line></svg>
+          Lộ trình 13 bước
+        </span>
+      </div>
+
+      <div class="progress-bar-container">
+        <div class="progress-labels">
+          <span>Tiến độ</span>
+          <span id="progress-text" aria-live="polite">0 / 13 hoàn thành</span>
+        </div>
+        <div class="progress-track" aria-hidden="true">
+          <div class="progress-fill" id="progress-fill"></div>
+        </div>
+      </div>
+
+      <nav class="step-nav-list" id="step-nav-list" aria-label="Danh sách bước"></nav>
+    </aside>
+
+    <!-- CỘT 2: TRÌNH SOẠN THẢO VÀ THỰC THI TRUY VẤN SQL -->
+    <section class="center-col" aria-label="Không gian soạn thảo và thực thi câu lệnh SQL">
+      <article class="theory-card" aria-live="polite">
+        <div class="theory-card-header" style="margin-bottom:0;">
+          <h2 class="theory-card-title" id="step-title">Bước 1: Khởi tạo CSDL QLHS</h2>
+          <span class="step-tag-pill" id="step-tag" style="background:#e0f2fe; color:#0369a1;">DDL</span>
+        </div>
+      </article>
+
+      <div class="editor-card">
+        <div class="nl-bar">
+          <div class="nl-input-row">
+            <label for="nl-prompt-input" style="font-size:12px; font-weight:600; color:var(--text-secondary); white-space:nowrap;">
+              Yêu cầu truy vấn:
+            </label>
+            <input
+              type="text"
+              id="nl-prompt-input"
+              class="nl-input"
+              placeholder="Nhập câu lệnh SQL hoặc yêu cầu tiếng Việt (VD: Lấy học sinh lớp 11A1, Điểm TB từng môn)..."
+              onkeydown="if(event.key==='Enter') generateSqlFromText()"
+            />
+          </div>
+          <button type="button" class="nl-btn" id="btn-nl-sql" onclick="generateSqlFromText()">
+            <svg class="icon" style="width:14px; height:14px;" aria-hidden="true" viewBox="0 0 24 24"><polyline points="16 18 22 12 16 6"></polyline><polyline points="8 6 2 12 8 18"></polyline></svg>
+            <span>Thực thi truy vấn</span>
+          </button>
+        </div>
+
+        <div class="sample-queries-bar" aria-label="Các câu lệnh SQL mẫu để thử nghiệm">
+          <span class="sample-label">Mẫu thử nhanh:</span>
+          <button type="button" class="sample-chip" onclick="loadSampleQuery(1)">SELECT * FROM HOCSINH</button>
+          <button type="button" class="sample-chip" onclick="loadSampleQuery(2)">Lọc HS Lớp 11A1</button>
+          <button type="button" class="sample-chip" onclick="loadSampleQuery(3)">INNER JOIN 3 bảng</button>
+          <button type="button" class="sample-chip" onclick="loadSampleQuery(4)">Điểm TB (AVG)</button>
+          <button type="button" class="sample-chip" onclick="loadSampleQuery(5)">Thêm 1 Học sinh mới</button>
+        </div>
+
+        <div class="editor-header">
+          <div class="file-tab">
+            <svg class="icon" style="width:14px; height:14px; color:#38bdf8;" aria-hidden="true" viewBox="0 0 24 24"><polyline points="16 18 22 12 16 6"></polyline><polyline points="8 6 2 12 8 18"></polyline></svg>
+            <span id="editor-file-name">01_create_database.sql</span>
+          </div>
+        </div>
+
+        <div class="code-editor-shell">
+          <div class="line-numbers-gutter" id="line-numbers-gutter" aria-hidden="true">1<br>2</div>
+          <div class="code-overlay-container">
+            <pre class="sql-highlight-pre" id="sql-highlight-pre" aria-hidden="true"><code id="sql-highlight-code"></code></pre>
+            <textarea
+              class="sql-input-textarea"
+              id="sql-editor"
+              spellcheck="false"
+              aria-label="Trình soạn thảo câu lệnh SQL"
+              oninput="handleEditorInput()"
+              onscroll="syncEditorScroll()"
+            ></textarea>
+          </div>
+        </div>
+
+        <div class="editor-footer">
+          <div class="btn-row">
+            <button type="button" class="btn btn-primary" id="btn-run-sql" onclick="executeEditorSql()">
+              <svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><polygon points="5 3 19 12 5 21 5 3"></polygon></svg>
+              <span id="btn-run-text">Thực thi câu lệnh SQL</span>
+            </button>
+            <button type="button" class="btn btn-secondary" onclick="goNextStep()">
+              <span>Bước tiếp</span>
+              <svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><line x1="5" y1="12" x2="19" y2="12"></line><polyline points="12 5 19 12 12 19"></polyline></svg>
+            </button>
+          </div>
+
+          <div class="btn-row">
+            <button type="button" class="btn btn-secondary" onclick="initQuickDatabase()" title="Khởi tạo nhanh 4 bảng và dữ liệu mẫu để thực hành truy vấn SELECT">
+              Nạp sẵn 4 bảng &amp; Dữ liệu
+            </button>
+            <button type="button" class="btn btn-text-danger" onclick="resetSimulation()">Đặt lại</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="ui-panel query-result-section" id="query-result-section" style="padding: var(--sp-3) var(--sp-4);">
+        <div class="query-result-bar">
+          <span>BẢNG KẾT QUẢ TRUY VẤN:</span>
+          <span id="query-row-count">0 bản ghi</span>
+        </div>
+        <div class="table-container" id="query-result-table"></div>
+      </div>
+    </section>
+
+    <!-- CỘT 3: MÔ PHỎNG DIAGRAM CƠ SỞ DỮ LIỆU (ER DIAGRAM) & DỮ LIỆU TRỰC TIẾP -->
+    <aside class="ui-panel col-schema" aria-label="Mô phỏng Diagram CSDL và dữ liệu">
+      <div class="panel-header">
+        <span class="panel-header-title">
+          <svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><circle cx="18" cy="5" r="3"></circle><circle cx="6" cy="12" r="3"></circle><circle cx="18" cy="19" r="3"></circle><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"></line><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"></line></svg>
+          Mô Hình Quan Hệ
+        </span>
+        <span style="font-size:11px; color:var(--text-muted); font-weight:500; white-space:nowrap;">1 — ∞ Quan hệ PK/FK</span>
+      </div>
+
+      <div class="db-status-bar">
+        <div class="db-online-status">
+          <span class="status-indicator" id="db-indicator"></span>
+          <span id="db-status-label">CSDL: Chưa khởi tạo</span>
+        </div>
+        <span id="dcl-permission-label" style="color:var(--text-muted); font-weight:normal;">Quyền: Mặc định</span>
+      </div>
+
+      <div class="diagram-sim-banner" id="diagram-sim-banner">
+        <div class="diagram-sim-left">
+          <span class="sim-pulse-dot" id="sim-pulse-dot"></span>
+          <span id="diagram-sim-text">Chờ khởi tạo CSDL và các bảng trên Diagram...</span>
+        </div>
+      </div>
+
+      <div class="er-diagram-canvas" id="er-diagram-canvas">
+        <svg class="er-svg-overlay" id="er-svg-overlay" aria-hidden="true"></svg>
+
+        <div class="schema-grid-layout">
+          <div class="schema-table-card" id="card-HOCSINH" onclick="selectSchemaTableCard('HOCSINH')" onmouseenter="highlightTableRelations('HOCSINH')" onmouseleave="clearRelationHighlight()" style="cursor:pointer;">
+            <div class="schema-table-head">
+              <span>HOCSINH</span>
+              <span class="schema-table-state" id="state-HOCSINH">Chưa tạo</span>
+            </div>
+            <ul class="schema-column-list">
+              <li id="row-HOCSINH-Stt">
+                <span class="col-name" id="pk-hs-stt">Stt</span>
+                <span class="col-meta"><span>INT</span><span class="key-badge pk" id="badge-pk-hs">PK</span></span>
+              </li>
+              <li><span class="col-name">Hoten</span><span class="col-meta">VARCHAR(64)</span></li>
+              <li><span class="col-name">Gioitinh</span><span class="col-meta">VARCHAR(10)</span></li>
+              <li><span class="col-name">NgSinh</span><span class="col-meta">DATE</span></li>
+              <li><span class="col-name">Sdt</span><span class="col-meta">CHAR(10)</span></li>
+              <li><span class="col-name">Diachi</span><span class="col-meta">VARCHAR(128)</span></li>
+              <li id="row-HOCSINH-Lop">
+                <span class="col-name">Lop</span>
+                <span class="col-meta"><span>CHAR(5)</span><span class="key-badge fk" id="badge-fk-hs-lop">FK</span></span>
+              </li>
+            </ul>
+          </div>
+
+          <div class="schema-table-card" id="card-KETQUA" onclick="selectSchemaTableCard('KETQUA')" onmouseenter="highlightTableRelations('KETQUA')" onmouseleave="clearRelationHighlight()" style="cursor:pointer;">
+            <div class="schema-table-head">
+              <span>KETQUA</span>
+              <span class="schema-table-state" id="state-KETQUA">Chưa tạo</span>
+            </div>
+            <ul class="schema-column-list">
+              <li id="row-KETQUA-Stt">
+                <span class="col-name" id="pk-kq-stt">Stt</span>
+                <span class="col-meta">
+                  <span>INT</span>
+                  <span class="key-badge pk" id="badge-pk-kq1">PK</span>
+                  <span class="key-badge fk" id="badge-fk-kq-hs">FK</span>
+                </span>
+              </li>
+              <li id="row-KETQUA-Mamh">
+                <span class="col-name" id="pk-kq-mamh">Mamh</span>
+                <span class="col-meta">
+                  <span>CHAR(4)</span>
+                  <span class="key-badge pk" id="badge-pk-kq2">PK</span>
+                  <span class="key-badge fk" id="badge-fk-kq-mh">FK</span>
+                </span>
+              </li>
+              <li><span class="col-name">Diem</span><span class="col-meta">REAL</span></li>
+            </ul>
+          </div>
+
+          <div class="schema-table-card" id="card-LOP" onclick="selectSchemaTableCard('LOP')" onmouseenter="highlightTableRelations('LOP')" onmouseleave="clearRelationHighlight()" style="cursor:pointer;">
+            <div class="schema-table-head">
+              <span>LOP</span>
+              <span class="schema-table-state" id="state-LOP">Chưa tạo</span>
+            </div>
+            <ul class="schema-column-list">
+              <li id="row-LOP-Malop">
+                <span class="col-name" id="pk-lop-malop">Malop</span>
+                <span class="col-meta"><span>CHAR(5)</span><span class="key-badge pk" id="badge-pk-lop">PK</span></span>
+              </li>
+              <li><span class="col-name">Gvcn</span><span class="col-meta">VARCHAR(64)</span></li>
+              <li><span class="col-name">Siso</span><span class="col-meta">INT</span></li>
+            </ul>
+          </div>
+
+          <div class="schema-table-card" id="card-MONHOC" onclick="selectSchemaTableCard('MONHOC')" onmouseenter="highlightTableRelations('MONHOC')" onmouseleave="clearRelationHighlight()" style="cursor:pointer;">
+            <div class="schema-table-head">
+              <span>MONHOC</span>
+              <span class="schema-table-state" id="state-MONHOC">Chưa tạo</span>
+            </div>
+            <ul class="schema-column-list">
+              <li id="row-MONHOC-Mamh">
+                <span class="col-name" id="pk-mh-mamh">Mamh</span>
+                <span class="col-meta"><span>CHAR(4)</span><span class="key-badge pk" id="badge-pk-mh">PK</span></span>
+              </li>
+              <li><span class="col-name">Tenmh</span><span class="col-meta">VARCHAR(64)</span></li>
+            </ul>
+          </div>
+        </div>
+      </div>
+
+      <div class="schema-results-panel" id="schema-results-panel">
+        <div class="schema-results-header">
+          <span>Kết quả dữ liệu bảng:</span>
+          <span id="schema-result-badge" style="color:var(--color-success); font-family:var(--font-mono);"></span>
+        </div>
+        <div class="table-tabs" id="schema-result-tabs" role="tablist"></div>
+        <div class="table-container" id="live-data-container" role="tabpanel"></div>
+      </div>
+    </aside>
+  </main>
+
+  <!-- MODAL CẤU HÌNH GEMINI API -->
+  <div class="modal-backdrop" id="api-modal" role="dialog" aria-modal="true" aria-labelledby="api-modal-title">
+    <div class="modal-dialog">
+      <div class="modal-header">
+        <h3 id="api-modal-title">Kết nối Gemini API xử lý truy vấn SQL</h3>
+        <button type="button" class="modal-close-btn" onclick="closeApiModal()" aria-label="Đóng cửa sổ">
+          <svg class="icon" viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+        </button>
+      </div>
+      <div class="modal-body">
+        <div class="form-group">
+          <label class="form-label" for="gemini-api-key-input">Gemini API Key</label>
+          <div class="input-row">
+            <input
+              type="password"
+              id="gemini-api-key-input"
+              class="form-input"
+              placeholder="AIzaSy..."
+              autocomplete="off"
+            />
+            <button type="button" class="header-btn" onclick="toggleKeyVisibility()" id="btn-toggle-key">Hiện</button>
+          </div>
+          <p class="form-help">
+            Khóa API chỉ được lưu cục bộ trên trình duyệt của bạn (<code>localStorage</code>) để gửi câu lệnh SQL tới Google Gemini API phân tích, thực thi và trả về kết quả truy vấn.
+          </p>
+          <div style="background:var(--bg-subtle); border:1px solid var(--border-subtle); border-radius:var(--radius-md); padding:10px 12px; font-size:12px; color:var(--text-secondary); line-height:1.5;">
+            <strong style="color:var(--text-main); display:block; margin-bottom:4px;">Cách lấy Gemini API Key miễn phí (30 giây):</strong>
+            1. Truy cập <a href="https://aistudio.google.com/app/apikey" target="_blank" rel="noopener noreferrer" style="color:var(--color-primary); font-weight:600; text-decoration:underline;">Google AI Studio (aistudio.google.com/app/apikey)</a> và đăng nhập Gmail.<br>
+            2. Nhấn nút <strong>"Create API key"</strong> (Tạo khóa API).<br>
+            3. Nhấn <strong>"Copy"</strong> mã khóa bắt đầu bằng <code>AIzaSy...</code> và dán vào ô bên trên.
+          </div>
+        </div>
+
+        <div class="form-group">
+          <div style="display:flex; justify-content:space-between; align-items:center;">
+            <label class="form-label" for="gemini-model-select">Mô hình xử lý (Gemini Model)</label>
+            <button type="button" onclick="fetchAvailableModels()" id="btn-fetch-models" style="border:none; background:transparent; color:var(--color-primary); font-size:12px; font-weight:600; cursor:pointer; text-decoration:underline;">
+              ↻ Tải danh sách model từ API Key
+            </button>
+          </div>
+          <select id="gemini-model-select" class="form-select" onchange="renderRotationQueuePreview()">
+            <optgroup label="⭐ Khuyên dùng (Nhanh, ổn định &amp; hạn mức miễn phí tốt nhất)">
+              <option value="gemini-2.5-flash">gemini-2.5-flash (Khuyên dùng - Cân bằng Tốc độ &amp; Độ chính xác)</option>
+              <option value="gemini-2.5-pro">gemini-2.5-pro (Suy luận chuyên sâu &amp; Kiểm lỗi SQL phức tạp)</option>
+              <option value="gemini-2.5-flash-lite">gemini-2.5-flash-lite (Siêu tốc độ - Tiết kiệm Quota)</option>
+            </optgroup>
+            <optgroup label="🚀 Thế hệ Gemini 3 &amp; 3.1 (Mới nhất - Hiệu năng đỉnh cao)">
+              <option value="gemini-3.1-pro-preview">gemini-3.1-pro-preview (Mạnh nhất hiện nay về Lập trình &amp; SQL)</option>
+              <option value="gemini-3-pro-preview">gemini-3-pro-preview (Suy luận logic nâng cao)</option>
+              <option value="gemini-3-flash-preview">gemini-3-flash-preview (Tốc độ cao thế hệ 3)</option>
+              <option value="gemini-3.1-flash-lite-preview">gemini-3.1-flash-lite-preview (Nhanh &amp; Nhẹ thế hệ 3.1)</option>
+            </optgroup>
+            <optgroup label="⚡ Thế hệ Gemini 2.0 &amp; 1.5 (Tương thích rộng)">
+              <option value="gemini-2.0-flash">gemini-2.0-flash (Ổn định, phản hồi nhanh)</option>
+              <option value="gemini-2.0-flash-lite">gemini-2.0-flash-lite (Phiên bản rút gọn tốc độ cao)</option>
+              <option value="gemini-1.5-pro">gemini-1.5-pro (Bền bỉ, phân tích ngữ cảnh lớn)</option>
+              <option value="gemini-1.5-flash">gemini-1.5-flash (Tương thích tiêu chuẩn)</option>
+            </optgroup>
+          </select>
+        </div>
+
+        <div class="rotation-box">
+          <label class="rotation-toggle-row" for="gemini-auto-rotate-checkbox">
+            <span>Tự động xoay model tốt nhất khi lỗi / chậm (&gt;10s)</span>
+            <input type="checkbox" id="gemini-auto-rotate-checkbox" checked onchange="renderRotationQueuePreview()" style="width:16px; height:16px; accent-color:var(--color-primary);" />
+          </label>
+          <div class="rotation-queue-preview" id="rotation-queue-preview"></div>
+          <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
+            <span class="form-help" style="margin:0;">Model bị 429/timeout tạm nghỉ 60s; model không khả dụng (404) nghỉ 10 phút.</span>
+            <button type="button" onclick="resetModelCooldowns()" style="border:none; background:transparent; color:var(--color-primary); font-size:11.5px; font-weight:600; cursor:pointer; white-space:nowrap; text-decoration:underline;">
+              Làm mới hàng đợi
+            </button>
+          </div>
+        </div>
+
+        <div id="api-test-feedback" style="font-size:12px; display:none; padding:8px 10px; border-radius:6px;"></div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-text-danger" onclick="clearApiKey()">Xóa API Key</button>
+        <div class="btn-row">
+          <button type="button" class="btn btn-secondary" onclick="testGeminiConnection()" id="btn-test-api">Kiểm tra kết nối</button>
+          <button type="button" class="btn btn-primary" onclick="saveApiConfig()">Lưu cấu hình</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    /* ==========================================================================
+       1. DỮ LIỆU 13 BƯỚC BÀI 14 SGK
+       ========================================================================== */
+    const LESSON_STEPS = [
+      {
+        id: 1,
+        title: "Khởi tạo CSDL QLHS",
+        tag: "DDL",
+        file: "01_create_database.sql",
+        summary: "Dùng lệnh CREATE DATABASE tạo CSDL QLHS mới.",
+        desc: "Trong thành phần DDL (Data Definition Language), câu lệnh CREATE DATABASE dùng để khởi tạo một cơ sở dữ liệu mới trên Hệ QTCSDL.",
+        syntax: [
+          { code: "CREATE DATABASE", text: "Từ khóa tạo CSDL mới" },
+          { code: "QLHS", text: "Tên Cơ sở dữ liệu" },
+          { code: ";", text: "Kết thúc câu lệnh SQL" }
+        ],
+        sql: `-- Bước 1: Khởi tạo Cơ sở dữ liệu Quản lý học sinh\nCREATE DATABASE QLHS;`
+      },
+      {
+        id: 2,
+        title: "Tạo bảng LOP",
+        tag: "DDL",
+        file: "02_create_table_lop.sql",
+        summary: "Tạo bảng LOP (Malop, Gvcn, Siso) và khóa chính Malop.",
+        desc: "Bảng LOP lưu thông tin lớp học gồm Malop, Gvcn, Siso. Bạn có thể bấm thêm từ từ từng lệnh (Tạo bảng trước, sau đó đặt Khóa chính) hoặc chạy toàn bộ.",
+        syntax: [
+          { code: "+ 1. Tạo bảng LOP", text: "CREATE TABLE", sql: "-- 1. Tạo cấu trúc bảng LOP\nCREATE TABLE LOP (\n    Malop CHAR(5),\n    Gvcn VARCHAR(64),\n    Siso INT\n);" },
+          { code: "+ 2. Thêm Khóa chính Malop", text: "PRIMARY KEY", sql: "-- 2. Khai báo khóa chính Malop cho bảng LOP\nALTER TABLE LOP ADD PRIMARY KEY (Malop);" }
+        ],
+        sql: `-- Bước 2: Tạo cấu trúc bảng LOP và chỉ định khóa chính\nCREATE TABLE LOP (\n    Malop CHAR(5),\n    Gvcn VARCHAR(64),\n    Siso INT\n);\n\nALTER TABLE LOP ADD PRIMARY KEY (Malop);`
+      },
+      {
+        id: 3,
+        title: "Tạo bảng HOCSINH",
+        tag: "DDL",
+        file: "03_create_table_hocsinh.sql",
+        summary: "Tạo bảng HOCSINH gồm 7 trường thuộc tính và khóa chính Stt.",
+        desc: "Bảng HOCSINH chứa đúng 7 trường thuộc tính như sơ đồ trong hình. Bạn có thể bấm thêm từ từ cấu trúc bảng trước rồi thêm khóa chính Stt.",
+        syntax: [
+          { code: "+ 1. Tạo bảng HOCSINH", text: "CREATE TABLE", sql: "-- 1. Tạo bảng HOCSINH với 7 trường\nCREATE TABLE HOCSINH (\n    Stt INT,\n    Hoten VARCHAR(64),\n    Gioitinh VARCHAR(10),\n    NgSinh DATE,\n    Sdt CHAR(10),\n    Diachi VARCHAR(128),\n    Lop CHAR(5)\n);" },
+          { code: "+ 2. Thêm Khóa chính Stt", text: "PRIMARY KEY", sql: "-- 2. Đặt trường Stt làm khóa chính của bảng HOCSINH\nALTER TABLE HOCSINH ADD PRIMARY KEY (Stt);" }
+        ],
+        sql: `-- Bước 3: Tạo bảng HOCSINH theo đúng 7 thuộc tính trong hình\nCREATE TABLE HOCSINH (\n    Stt INT,\n    Hoten VARCHAR(64),\n    Gioitinh VARCHAR(10),\n    NgSinh DATE,\n    Sdt CHAR(10),\n    Diachi VARCHAR(128),\n    Lop CHAR(5)\n);\n\nALTER TABLE HOCSINH ADD PRIMARY KEY (Stt);`
+      },
+      {
+        id: 4,
+        title: "Tạo bảng MONHOC",
+        tag: "DDL",
+        file: "04_create_table_monhoc.sql",
+        summary: "Tạo bảng MONHOC (Mamh, Tenmh) và khóa chính Mamh.",
+        desc: "Bảng MONHOC quản lý danh mục môn học với Mã môn học (Mamh) và Tên môn học (Tenmh). Mamh là khóa chính.",
+        syntax: [
+          { code: "+ 1. Tạo bảng MONHOC", text: "CREATE TABLE", sql: "-- 1. Tạo cấu trúc bảng MONHOC\nCREATE TABLE MONHOC (\n    Mamh CHAR(4),\n    Tenmh VARCHAR(64)\n);" },
+          { code: "+ 2. Thêm Khóa chính Mamh", text: "PRIMARY KEY", sql: "-- 2. Đặt trường Mamh làm khóa chính bảng MONHOC\nALTER TABLE MONHOC ADD PRIMARY KEY (Mamh);" }
+        ],
+        sql: `-- Bước 4: Tạo cấu trúc bảng MONHOC và khai báo khóa chính\nCREATE TABLE MONHOC (\n    Mamh CHAR(4),\n    Tenmh VARCHAR(64)\n);\n\nALTER TABLE MONHOC ADD PRIMARY KEY (Mamh);`
+      },
+      {
+        id: 5,
+        title: "Tạo bảng KETQUA",
+        tag: "DDL",
+        file: "05_create_table_ketqua.sql",
+        summary: "Tạo bảng KETQUA (Stt, Mamh, Diem) kiểu số thực REAL.",
+        desc: "Bảng KETQUA ghi nhận điểm thi của học sinh theo từng môn. Trường Diem dùng kiểu số thực REAL, khóa chính ghép từ (Stt, Mamh).",
+        syntax: [
+          { code: "+ 1. Tạo bảng KETQUA", text: "CREATE TABLE", sql: "-- 1. Tạo cấu trúc bảng KETQUA\nCREATE TABLE KETQUA (\n    Stt INT,\n    Mamh CHAR(4),\n    Diem REAL\n);" },
+          { code: "+ 2. Thêm Khóa chính (Stt, Mamh)", text: "PRIMARY KEY", sql: "-- 2. Đặt cặp (Stt, Mamh) làm khóa chính bảng KETQUA\nALTER TABLE KETQUA ADD PRIMARY KEY (Stt, Mamh);" }
+        ],
+        sql: `-- Bước 5: Tạo bảng KETQUA lưu điểm số môn học của học sinh\nCREATE TABLE KETQUA (\n    Stt INT,\n    Mamh CHAR(4),\n    Diem REAL\n);\n\nALTER TABLE KETQUA ADD PRIMARY KEY (Stt, Mamh);`
+      },
+      {
+        id: 6,
+        title: "Thiết lập Khóa Ngoài",
+        tag: "DDL",
+        file: "06_add_foreign_keys.sql",
+        summary: "Liên kết 4 bảng bằng FOREIGN KEY ... REFERENCES.",
+        desc: "Sử dụng FOREIGN KEY ... REFERENCES để liên kết các bảng. Bạn có thể bấm chọn từng khóa ngoài bên dưới để thêm từ từ từng dây liên kết vào Mô Hình Quan Hệ:",
+        syntax: [
+          { code: "+ Nối 1: HOCSINH(Lop) → LOP(Malop)", text: "FK 1", sql: "-- Thêm khóa ngoài thứ 1: Liên kết HOCSINH với LOP\nALTER TABLE HOCSINH\n    ADD FOREIGN KEY (Lop) REFERENCES LOP(Malop);" },
+          { code: "+ Nối 2: KETQUA(Stt) → HOCSINH(Stt)", text: "FK 2", sql: "-- Thêm khóa ngoài thứ 2: Liên kết KETQUA với HOCSINH\nALTER TABLE KETQUA\n    ADD FOREIGN KEY (Stt) REFERENCES HOCSINH(Stt);" },
+          { code: "+ Nối 3: KETQUA(Mamh) → MONHOC(Mamh)", text: "FK 3", sql: "-- Thêm khóa ngoài thứ 3: Liên kết KETQUA với MONHOC\nALTER TABLE KETQUA\n    ADD FOREIGN KEY (Mamh) REFERENCES MONHOC(Mamh);" }
+        ],
+        sql: `-- Bước 6: Thiết lập 3 khóa ngoài ràng buộc liên kết 4 bảng\nALTER TABLE HOCSINH\n    ADD FOREIGN KEY (Lop) REFERENCES LOP(Malop);\n\nALTER TABLE KETQUA\n    ADD FOREIGN KEY (Stt) REFERENCES HOCSINH(Stt);\n\nALTER TABLE KETQUA\n    ADD FOREIGN KEY (Mamh) REFERENCES MONHOC(Mamh);`
+      },
+      {
+        id: 7,
+        title: "INSERT: Bảng LOP",
+        tag: "DML",
+        file: "07_insert_lop.sql",
+        summary: "Thêm 2 lớp học (11A1, 11A2) vào bảng LOP.",
+        desc: "Dùng lệnh INSERT INTO LOP VALUES để thêm dữ liệu các lớp học trước (bảng cha của HOCSINH).",
+        syntax: [
+          { code: "INSERT INTO LOP VALUES", text: "Thêm 2 bản ghi lớp học" }
+        ],
+        sql: `-- Bước 7: Thêm dữ liệu chi tiết cho bảng LOP\nINSERT INTO LOP VALUES\n    ('11A1', 'Nguyễn Văn Hùng', 42),\n    ('11A2', 'Trần Thị Mai', 40);`
+      },
+      {
+        id: 8,
+        title: "INSERT: Bảng HOCSINH",
+        tag: "DML",
+        file: "08_insert_hocsinh.sql",
+        summary: "Thêm 3 học sinh vào bảng HOCSINH.",
+        desc: "Dùng lệnh INSERT INTO HOCSINH VALUES để thêm 3 học sinh với đầy đủ 7 thuộc tính.",
+        syntax: [
+          { code: "INSERT INTO HOCSINH VALUES", text: "Thêm 3 học sinh" }
+        ],
+        sql: `-- Bước 8: Thêm dữ liệu chi tiết cho bảng HOCSINH\nINSERT INTO HOCSINH VALUES\n    (1, 'Lê Minh Anh', 'Nữ', '2008-05-14', '0912345678', 'Hà Nội', '11A1'),\n    (2, 'Phạm Quốc Bảo', 'Nam', '2008-09-20', '0987654321', 'Đà Nẵng', '11A1'),\n    (3, 'Hoàng Thảo Chi', 'Nữ', '2008-11-02', '0905112233', 'Huế', '11A2');`
+      },
+      {
+        id: 9,
+        title: "INSERT: Bảng MONHOC",
+        tag: "DML",
+        file: "09_insert_monhoc.sql",
+        summary: "Thêm 3 môn học (TIN, TOAN, VAN) vào bảng MONHOC.",
+        desc: "Dùng lệnh INSERT INTO MONHOC VALUES để thêm danh mục các môn học.",
+        syntax: [
+          { code: "INSERT INTO MONHOC VALUES", text: "Thêm 3 môn học" }
+        ],
+        sql: `-- Bước 9: Thêm dữ liệu chi tiết cho bảng MONHOC\nINSERT INTO MONHOC VALUES\n    ('TIN', 'Tin học'),\n    ('TOAN', 'Toán học'),\n    ('VAN', 'Ngữ văn');`
+      },
+      {
+        id: 10,
+        title: "INSERT: Bảng KETQUA",
+        tag: "DML",
+        file: "10_insert_ketqua.sql",
+        summary: "Thêm 4 bản ghi điểm thi vào bảng KETQUA.",
+        desc: "Dùng lệnh INSERT INTO KETQUA VALUES để thêm điểm số theo từng học sinh và môn học.",
+        syntax: [
+          { code: "INSERT INTO KETQUA VALUES", text: "Thêm 4 kết quả điểm" }
+        ],
+        sql: `-- Bước 10: Thêm dữ liệu chi tiết cho bảng KETQUA\nINSERT INTO KETQUA VALUES\n    (1, 'TIN', 9.5),\n    (1, 'TOAN', 8.8),\n    (2, 'TIN', 8.0),\n    (3, 'VAN', 9.0);`
+      },
+      {
+        id: 11,
+        title: "Cập nhật dữ liệu (UPDATE)",
+        tag: "DML",
+        file: "11_update_delete.sql",
+        summary: "Chỉnh sửa điểm học sinh và sĩ số bằng UPDATE ... SET.",
+        desc: "Câu lệnh UPDATE <bảng> SET <trường> = <giá trị> WHERE <điều kiện> dùng để chỉnh sửa dữ liệu của những dòng thỏa mãn điều kiện.",
+        syntax: [
+          { code: "UPDATE ... SET", text: "Cập nhật giá trị trường" },
+          { code: "WHERE", text: "Mệnh đề lọc điều kiện" }
+        ],
+        sql: `-- Bước 11: Cập nhật điểm môn Tin của học sinh Stt=2 lên 9.2\nUPDATE KETQUA\nSET Diem = 9.2\nWHERE Stt = 2 AND Mamh = 'TIN';\n\n-- Cập nhật sĩ số lớp 11A1\nUPDATE LOP SET Siso = 43 WHERE Malop = '11A1';`
+      },
+      {
+        id: 12,
+        title: "Truy xuất dữ liệu (SELECT)",
+        tag: "DML",
+        file: "12_select_inner_join.sql",
+        summary: "Kết nối 3 bảng bằng INNER JOIN, lọc WHERE và ORDER BY.",
+        desc: "Câu lệnh SELECT kết hợp INNER JOIN ... ON giúp trích xuất thông tin học sinh, tên môn học và điểm số từ 3 bảng khác nhau và sắp xếp bằng ORDER BY.",
+        syntax: [
+          { code: "INNER JOIN ... ON", text: "Liên kết qua khóa chung" },
+          { code: "ORDER BY ... DESC", text: "Sắp xếp giảm dần" }
+        ],
+        sql: `-- Bước 12: Lấy họ tên, lớp, môn học và điểm số >= 8.5\nSELECT HOCSINH.Hoten, HOCSINH.Lop, MONHOC.Tenmh, KETQUA.Diem\nFROM KETQUA\nINNER JOIN HOCSINH ON KETQUA.Stt = HOCSINH.Stt\nINNER JOIN MONHOC ON KETQUA.Mamh = MONHOC.Mamh\nWHERE KETQUA.Diem >= 8.5\nORDER BY KETQUA.Diem DESC;`
+      },
+      {
+        id: 13,
+        title: "Kiểm soát quyền (GRANT / REVOKE)",
+        tag: "DCL",
+        file: "13_grant_revoke.sql",
+        summary: "Cấp quyền với GRANT và thu hồi quyền với REVOKE.",
+        desc: "Thành phần DCL (Data Control Language) kiểm soát quyền: lệnh GRANT dùng để cấp quyền và REVOKE dùng để thu hồi quyền hạn đối với đối tượng trong CSDL.",
+        syntax: [
+          { code: "GRANT select ON QLHS.*", text: "Cấp quyền xem dữ liệu" },
+          { code: "REVOKE create, alter", text: "Thu hồi quyền tạo/sửa bảng" }
+        ],
+        sql: `-- Bước 13: Phân quyền và thu hồi quyền trên CSDL QLHS (DCL)\nGRANT select ON QLHS.* TO guest;\n\nREVOKE create, alter ON QLHS.KETQUA FROM mod;`
+      }
+    ];
+
+    const TABLE_SCHEMAS = {
+      HOCSINH: ['Stt', 'Hoten', 'Gioitinh', 'NgSinh', 'Sdt', 'Diachi', 'Lop'],
+      LOP: ['Malop', 'Gvcn', 'Siso'],
+      MONHOC: ['Mamh', 'Tenmh'],
+      KETQUA: ['Stt', 'Mamh', 'Diem']
+    };
+
+    const SAMPLE_QUERIES = {
+      1: `-- Truy vấn toàn bộ danh sách học sinh\nSELECT * FROM HOCSINH;`,
+      2: `-- Tìm các học sinh thuộc lớp 11A1\nSELECT Stt, Hoten, Gioitinh, NgSinh, Diachi\nFROM HOCSINH\nWHERE Lop = '11A1'\nORDER BY Hoten ASC;`,
+      3: `-- Liên kết 3 bảng lấy bảng điểm đầy đủ của mọi học sinh\nSELECT HOCSINH.Stt, HOCSINH.Hoten, HOCSINH.Lop, MONHOC.Tenmh, KETQUA.Diem\nFROM KETQUA\nINNER JOIN HOCSINH ON KETQUA.Stt = HOCSINH.Stt\nINNER JOIN MONHOC ON KETQUA.Mamh = MONHOC.Mamh\nORDER BY KETQUA.Diem DESC;`,
+      4: `-- Tính điểm trung bình của từng môn học bằng hàm AVG()\nSELECT MONHOC.Tenmh, AVG(KETQUA.Diem) AS DiemTrungBinh\nFROM KETQUA\nINNER JOIN MONHOC ON KETQUA.Mamh = MONHOC.Mamh\nGROUP BY MONHOC.Tenmh;`,
+      5: `-- Thêm học sinh mới vào bảng HOCSINH và nhập điểm\nINSERT INTO HOCSINH VALUES (4, 'Trần Gia Huy', 'Nam', '2008-03-19', '0933445566', 'TP.HCM', '11A2');\nINSERT INTO KETQUA VALUES (4, 'TOAN', 9.4);`
+    };
+
+    /* ==========================================================================
+       2. BỘ TÔ MÀU CÚ PHÁP SQL (SQL SYNTAX HIGHLIGHTER)
+       ========================================================================== */
+    const SQL_KEYWORDS = new Set([
+      'CREATE', 'DATABASE', 'TABLE', 'ALTER', 'ADD', 'DROP', 'PRIMARY', 'KEY',
+      'FOREIGN', 'REFERENCES', 'INSERT', 'INTO', 'VALUES', 'UPDATE', 'SET',
+      'DELETE', 'FROM', 'SELECT', 'WHERE', 'INNER', 'LEFT', 'RIGHT', 'JOIN',
+      'ON', 'ORDER', 'BY', 'GROUP', 'HAVING', 'ASC', 'DESC', 'AS', 'AND', 'OR',
+      'NOT', 'IN', 'LIKE', 'BETWEEN', 'IS', 'NULL', 'DISTINCT', 'LIMIT',
+      'GRANT', 'REVOKE', 'TO'
+    ]);
+
+    const SQL_TYPES_AND_FUNCS = new Set([
+      'CHAR', 'CHARACTER', 'VARCHAR', 'INT', 'INTEGER', 'REAL', 'FLOAT', 'DOUBLE',
+      'DATE', 'TIME', 'BOOLEAN', 'TEXT', 'AVG', 'COUNT', 'SUM', 'MAX', 'MIN'
+    ]);
+
+    const SQL_TABLES_DB = new Set([
+      'QLHS', 'HOCSINH', 'LOP', 'MONHOC', 'KETQUA', 'MUSIC', 'BANNHAC', 'NHACSI'
+    ]);
+
+    const SQL_FIELDS = new Set([
+      'STT', 'HOTEN', 'GIOITINH', 'NGSINH', 'SDT', 'DIACHI', 'MALOP', 'GVCN',
+      'SISO', 'MAMH', 'TENMH', 'DIEM', 'DIEMTRUNGBINH', 'DIEMTB'
+    ]);
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;');
+    }
+
+    function highlightSqlCode(sql) {
+      if (!sql) return '';
+
+      const tokenRegex = /(--[^\n]*)|('(?:''|[^'])*')|\b(\d+(?:\.\d+)?)\b|([a-zA-Z_À-ỹ][a-zA-Z0-9_À-ỹ]*)|([;(),.=<>!*+-]+)/g;
+
+      let result = '';
+      let lastIndex = 0;
+      let match;
+
+      while ((match = tokenRegex.exec(sql)) !== null) {
+        if (match.index > lastIndex) {
+          result += escapeHtml(sql.slice(lastIndex, match.index));
+        }
+
+        const [fullMatch, comment, strLit, numLit, word, operator] = match;
+
+        if (comment !== undefined) {
+          result += `<span class="tok-comment">${escapeHtml(comment)}</span>`;
+        } else if (strLit !== undefined) {
+          result += `<span class="tok-string">${escapeHtml(strLit)}</span>`;
+        } else if (numLit !== undefined) {
+          result += `<span class="tok-number">${escapeHtml(numLit)}</span>`;
+        } else if (word !== undefined) {
+          const upper = word.toUpperCase();
+          if (SQL_KEYWORDS.has(upper)) {
+            result += `<span class="tok-keyword">${escapeHtml(word)}</span>`;
+          } else if (SQL_TYPES_AND_FUNCS.has(upper)) {
+            result += `<span class="tok-type">${escapeHtml(word)}</span>`;
+          } else if (SQL_TABLES_DB.has(upper)) {
+            result += `<span class="tok-table">${escapeHtml(word)}</span>`;
+          } else if (SQL_FIELDS.has(upper)) {
+            result += `<span class="tok-field">${escapeHtml(word)}</span>`;
+          } else {
+            result += escapeHtml(word);
+          }
+        } else if (operator !== undefined) {
+          result += `<span class="tok-operator">${escapeHtml(operator)}</span>`;
+        } else {
+          result += escapeHtml(fullMatch);
+        }
+
+        lastIndex = tokenRegex.lastIndex;
+      }
+
+      if (lastIndex < sql.length) {
+        result += escapeHtml(sql.slice(lastIndex));
+      }
+
+      if (sql.endsWith('\n')) {
+        result += ' ';
+      }
+
+      return result;
+    }
+
+    function handleEditorInput() {
+      const textarea = document.getElementById('sql-editor');
+      const highlightCode = document.getElementById('sql-highlight-code');
+      const gutter = document.getElementById('line-numbers-gutter');
+
+      const val = textarea.value;
+      highlightCode.innerHTML = highlightSqlCode(val);
+
+      const lineCount = Math.max(1, val.split('\n').length);
+      let gutterHtml = '';
+      for (let i = 1; i <= lineCount; i++) {
+        gutterHtml += i + (i < lineCount ? '<br>' : '');
+      }
+      gutter.innerHTML = gutterHtml;
+      syncEditorScroll();
+    }
+
+    function syncEditorScroll() {
+      const textarea = document.getElementById('sql-editor');
+      const pre = document.getElementById('sql-highlight-pre');
+      pre.scrollTop = textarea.scrollTop;
+      pre.scrollLeft = textarea.scrollLeft;
+    }
+
+    function setEditorValue(sql) {
+      const textarea = document.getElementById('sql-editor');
+      textarea.value = sql;
+      handleEditorInput();
+    }
+
+    /* ==========================================================================
+       3. TRẠNG THÁI MÔ PHỎNG, CẤU HÌNH GEMINI API & CƠ CHẾ XOAY MODEL
+       ========================================================================== */
+    let simState = {
+      stepIndex: 0,
+      completedSteps: new Set(),
+      isDbOnline: false,
+      tables: { HOCSINH: false, LOP: false, MONHOC: false, KETQUA: false },
+      pks: { HOCSINH: false, LOP: false, MONHOC: false, KETQUA: false },
+      fks: { 'rel-hs-lop': false, 'rel-kq-hs': false, 'rel-kq-mh': false },
+      fksLinked: false,
+      newlyDrawnFk: null,
+      activeTab: 'HOCSINH',
+      dclText: 'Quyền: Mặc định',
+      updatedCells: new Set(),
+      data: { HOCSINH: [], LOP: [], MONHOC: [], KETQUA: [] }
+    };
+
+    const STORAGE_KEY_API = 'qlhs_gemini_api_key';
+    const STORAGE_KEY_MODEL = 'qlhs_gemini_model';
+    const STORAGE_KEY_ROTATE = 'qlhs_gemini_auto_rotate';
+    const STORAGE_KEY_AVAILABLE_MODELS = 'qlhs_gemini_available_models';
+
+    const DEFAULT_PRIORITY_MODELS = [
+      'gemini-4-carbon',
+      'gemini-2.5-flash',
+      'gemini-3-flash-preview',
+      'gemini-3.1-pro-preview',
+      'gemini-2.5-pro',
+      'gemini-3-pro-preview',
+      'gemini-2.5-flash-lite',
+      'gemini-3.1-flash-lite-preview',
+      'gemini-2.0-flash'
+    ];
+
+    const GEMINI_REQUEST_TIMEOUT_MS = 10000;
+    const GEMINI_BOOT_PROBE_TIMEOUT_MS = 6000;
+    const modelCooldownMap = new Map();
+    let lastActiveGeminiModel = null;
+    let bestVerifiedFreeModel = null;
+    let lastVerifiedLatencyMs = null;
+
+    function isNonTextGeminiModel(name) {
+      const n = String(name || '').toLowerCase();
+      return /(embedding|imagen|veo|tts|lyria|aqa|robotics|computer-use|audio)/i.test(n);
+    }
+
+    function rankGeminiModel(name) {
+      const n = String(name || '').toLowerCase();
+      if (n.includes('gemini-4')) {
+        if (n.includes('carbon')) return 10;
+        if (n.includes('pro')) return 12;
+        if (n.includes('flash')) return 15;
+        return 18;
+      }
+      if (n.includes('gemini-3.1-pro')) return 20;
+      if (n.includes('gemini-3-pro')) return 22;
+      if (n.includes('gemini-3-flash')) return 24;
+      if (n.includes('gemini-2.5-pro')) return 25;
+      if (n.includes('gemini-2.5-flash-lite')) return 38;
+      if (n.includes('gemini-2.5-flash')) return 26;
+      if (n.includes('gemini-3.1-flash-lite')) return 28;
+      if (n.includes('gemini-2.0-flash-lite')) return 45;
+      if (n.includes('gemini-2.0-flash')) return 40;
+      if (n.includes('gemini-1.5-pro')) return 52;
+      if (n.includes('gemini-1.5-flash')) return 55;
+      return 60;
+    }
+
+    function getStoredAvailableModels() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY_AVAILABLE_MODELS);
+        if (!raw) return [];
+        const arr = JSON.parse(raw);
+        return Array.isArray(arr) ? arr.filter(m => m && m.id && !isNonTextGeminiModel(m.id)) : [];
+      } catch {
+        return [];
+      }
+    }
+
+    function saveStoredAvailableModels(models) {
+      try {
+        localStorage.setItem(STORAGE_KEY_AVAILABLE_MODELS, JSON.stringify(models));
+      } catch {}
+    }
+
+    function syncSavedModelsToSelect() {
+      const select = document.getElementById('gemini-model-select');
+      if (!select) return;
+      const storedModels = getStoredAvailableModels();
+      if (storedModels.length === 0) return;
+
+      const existingValues = new Set([...select.options].map(o => o.value));
+      let dynamicGroup = document.getElementById('optgroup-api-live');
+      if (!dynamicGroup) {
+        dynamicGroup = document.createElement('optgroup');
+        dynamicGroup.id = 'optgroup-api-live';
+        dynamicGroup.label = '🌐 Các Model khả dụng trên API Key của bạn';
+        select.appendChild(dynamicGroup);
+      } else {
+        dynamicGroup.innerHTML = '';
+      }
+
+      storedModels.forEach(m => {
+        if (!existingValues.has(m.id)) {
+          const opt = document.createElement('option');
+          opt.value = m.id;
+          opt.textContent = `${m.id} (${m.displayName || 'Google API'})`;
+          dynamicGroup.appendChild(opt);
+          existingValues.add(m.id);
+        }
+      });
+    }
+
+    function getGeminiConfig() {
+      const rotateStored = localStorage.getItem(STORAGE_KEY_ROTATE);
+      return {
+        apiKey: (localStorage.getItem(STORAGE_KEY_API) || '').trim(),
+        model: localStorage.getItem(STORAGE_KEY_MODEL) || 'gemini-2.5-flash',
+        autoRotate: rotateStored === null ? true : rotateStored === 'true'
+      };
+    }
+
+    function buildModelRotationQueue(primaryModel, autoRotate = true, maxCandidates = 6) {
+      const now = Date.now();
+      const storedLive = getStoredAvailableModels().map(m => m.id);
+      const pool = storedLive.length > 0
+        ? [...storedLive, ...DEFAULT_PRIORITY_MODELS]
+        : [...DEFAULT_PRIORITY_MODELS];
+
+      const uniqueSorted = [...new Set(pool.filter(m => m && !isNonTextGeminiModel(m)))]
+        .sort((a, b) => rankGeminiModel(a) - rankGeminiModel(b));
+
+      const preferredFirst = (autoRotate && bestVerifiedFreeModel)
+        ? bestVerifiedFreeModel
+        : primaryModel;
+
+      let ordered = [...uniqueSorted];
+      if (primaryModel && ordered.includes(primaryModel) === false) {
+        ordered.unshift(primaryModel);
+      }
+      if (preferredFirst) {
+        ordered = [preferredFirst, ...ordered.filter(m => m !== preferredFirst)];
+      }
+      if (primaryModel && primaryModel !== preferredFirst) {
+        ordered = [preferredFirst, primaryModel, ...ordered.filter(m => m !== preferredFirst && m !== primaryModel)];
+      }
+
+      if (!autoRotate) {
+        return primaryModel ? [primaryModel] : ordered.slice(0, 1);
+      }
+
+      const healthy = ordered.filter(m => {
+        const until = modelCooldownMap.get(m);
+        return !until || until <= now;
+      });
+
+      const cooling = ordered.filter(m => {
+        const until = modelCooldownMap.get(m);
+        return until && until > now;
+      });
+
+      const queue = healthy.length > 0 ? healthy : cooling;
+      return queue.slice(0, maxCandidates);
+    }
+
+    function markModelCooldown(modelName, reasonStatus, errMsg = '') {
+      const msg = String(errMsg || '').toLowerCase();
+      const isNoFreeQuota = msg.includes('limit: 0') || msg.includes('free_tier') || msg.includes('not enabled') || msg.includes('not supported');
+      const durationMs = (reasonStatus === 404 || reasonStatus === 403 || reasonStatus === 400 || isNoFreeQuota)
+        ? 30 * 60 * 1000
+        : 60 * 1000;
+      modelCooldownMap.set(modelName, Date.now() + durationMs);
+      if (bestVerifiedFreeModel === modelName) {
+        bestVerifiedFreeModel = null;
+      }
+    }
+
+    function resetModelCooldowns() {
+      modelCooldownMap.clear();
+      bestVerifiedFreeModel = null;
+      renderRotationQueuePreview();
+      showModalFeedback('Đã xóa trạng thái tạm nghỉ của các model và khôi phục thứ tự ưu tiên.', false);
+    }
+
+    function isInvalidApiKeyError(status, message) {
+      const msg = String(message || '').toLowerCase();
+      return status === 401 || (status === 400 && msg.includes('api key')) || msg.includes('api_key_invalid');
+    }
+
+    async function callGeminiWithRotation({ apiKey, primaryModel, autoRotate, body, timeoutMs = GEMINI_REQUEST_TIMEOUT_MS, onRotate }) {
+      const queue = buildModelRotationQueue(primaryModel, autoRotate);
+      const errors = [];
+
+      for (let i = 0; i < queue.length; i++) {
+        const candidateModel = queue[i];
+        if (i > 0 && typeof onRotate === 'function') {
+          onRotate(candidateModel, errors[errors.length - 1]);
+        }
+
+        const controller = typeof AbortController !== 'undefined' ? new AbortController() : null;
+        const timerId = controller ? setTimeout(() => controller.abort(), timeoutMs) : null;
+        const attemptStart = performance.now();
+
+        try {
+          const url = `https://generativelanguage.googleapis.com/v1beta/models/${candidateModel}:generateContent?key=${encodeURIComponent(apiKey)}`;
+          const fetchOpts = {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(body)
+          };
+          if (controller) fetchOpts.signal = controller.signal;
+
+          const res = await fetch(url, fetchOpts);
+          if (timerId) clearTimeout(timerId);
+
+          if (!res.ok) {
+            const errJson = await res.json().catch(() => ({}));
+            const errMsg = errJson?.error?.message || `HTTP ${res.status}`;
+            if (isInvalidApiKeyError(res.status, errMsg)) {
+              throw Object.assign(new Error(`API Key không hợp lệ: ${errMsg}`), { fatalAuth: true });
+            }
+            markModelCooldown(candidateModel, res.status, errMsg);
+            errors.push(`${candidateModel}: ${errMsg}`);
+            continue;
+          }
+
+          const data = await res.json();
+          const elapsedMs = Math.round(performance.now() - attemptStart);
+          lastActiveGeminiModel = candidateModel;
+          lastVerifiedLatencyMs = elapsedMs;
+          if (autoRotate) {
+            bestVerifiedFreeModel = candidateModel;
+          }
+          return {
+            data,
+            usedModel: candidateModel,
+            rotatedFrom: candidateModel !== primaryModel ? primaryModel : null,
+            elapsedMs,
+            attempts: i + 1
+          };
+        } catch (err) {
+          if (timerId) clearTimeout(timerId);
+          if (err && err.fatalAuth) throw err;
+
+          const isTimeout = err && err.name === 'AbortError';
+          const reason = isTimeout ? `Quá thời gian ${Math.round(timeoutMs / 1000)}s` : (err?.message || 'Lỗi kết nối');
+          markModelCooldown(candidateModel, isTimeout ? 408 : 503, reason);
+          errors.push(`${candidateModel}: ${reason}`);
+        }
+      }
+
+      throw new Error(errors.join(' | ') || 'Không có model Gemini nào phản hồi thành công.');
+    }
+
+    function renderRotationQueuePreview() {
+      const previewEl = document.getElementById('rotation-queue-preview');
+      if (!previewEl) return;
+      const select = document.getElementById('gemini-model-select');
+      const checkbox = document.getElementById('gemini-auto-rotate-checkbox');
+      const primary = select ? select.value : getGeminiConfig().model;
+      const autoRotate = checkbox ? checkbox.checked : true;
+
+      if (!autoRotate) {
+        previewEl.textContent = `Chế độ cố định: chỉ dùng ${primary} (tắt tự động xoay).`;
+        return;
+      }
+
+      const queue = buildModelRotationQueue(primary, true);
+      const now = Date.now();
+      const formatted = queue.map((m, idx) => {
+        const coolUntil = modelCooldownMap.get(m);
+        const tag = (coolUntil && coolUntil > now) ? ' [tạm nghỉ]' : '';
+        return `${idx + 1}. ${m}${tag}`;
+      }).join(' → ');
+      previewEl.textContent = `Thứ tự xoay ưu tiên: ${formatted}`;
+    }
+
+    function updateApiHeaderBadge(overrideModel = null, statusNote = null) {
+      const { apiKey, model, autoRotate } = getGeminiConfig();
+      const activeModel = overrideModel || bestVerifiedFreeModel || lastActiveGeminiModel || model;
+      const dot = document.getElementById('api-status-dot');
+      const label = document.getElementById('api-status-label');
+      const metaTag = document.getElementById('exec-meta-tag');
+
+      if (apiKey) {
+        dot.classList.add('connected');
+        if (statusNote) {
+          label.textContent = `Gemini API (${activeModel} • ${statusNote})`;
+        } else {
+          const rotatedSuffix = (overrideModel && overrideModel !== model) ? ' (đã xoay)' : (autoRotate ? ' • Auto' : '');
+          label.textContent = `Gemini API (${activeModel}${rotatedSuffix})`;
+        }
+        if (metaTag) metaTag.textContent = `Chế độ: Gemini SQL Engine (${activeModel})`;
+      } else {
+        dot.classList.remove('connected');
+        label.textContent = 'Cấu hình Gemini API';
+        if (metaTag) metaTag.textContent = 'Chế độ: Local SQL Engine (Có thể gắn Gemini API)';
+      }
+    }
+
+    async function discoverAndVerifyBestFreeModels() {
+      const { apiKey, model, autoRotate } = getGeminiConfig();
+      if (!apiKey) return null;
+
+      const label = document.getElementById('api-status-label');
+      if (label) label.textContent = 'Đang kiểm tra model free...';
+
+      try {
+        // 1. Lấy danh sách model khả dụng trên API Key (endpoint /models hoàn toàn miễn phí)
+        const listController = typeof AbortController !== 'undefined' ? new AbortController() : null;
+        const listTimer = listController ? setTimeout(() => listController.abort(), GEMINI_BOOT_PROBE_TIMEOUT_MS) : null;
+        const listOpts = listController ? { signal: listController.signal } : {};
+
+        const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models?key=${encodeURIComponent(apiKey)}`, listOpts);
+        if (listTimer) clearTimeout(listTimer);
+
+        if (res.ok) {
+          const data = await res.json();
+          const models = (data.models || []).filter(m =>
+            Array.isArray(m.supportedGenerationMethods) &&
+            m.supportedGenerationMethods.includes('generateContent') &&
+            m.name.includes('gemini') &&
+            !isNonTextGeminiModel(m.name)
+          );
+
+          if (models.length > 0) {
+            const normalized = models.map(m => ({
+              id: m.name.replace(/^models\//, ''),
+              displayName: m.displayName || 'Google API'
+            })).sort((a, b) => rankGeminiModel(a.id) - rankGeminiModel(b.id));
+
+            saveStoredAvailableModels(normalized);
+            syncSavedModelsToSelect();
+          }
+        }
+      } catch {}
+
+      // 2. Kiểm tra nhanh model free tốt nhất đang phản hồi OK (tối đa 1 lượt probe thành công rồi dừng)
+      try {
+        const probeRes = await callGeminiWithRotation({
+          apiKey,
+          primaryModel: model,
+          autoRotate,
+          timeoutMs: GEMINI_BOOT_PROBE_TIMEOUT_MS,
+          body: {
+            contents: [{ parts: [{ text: 'OK' }] }],
+            generationConfig: { maxOutputTokens: 4, temperature: 0 }
+          }
+        });
+
+        bestVerifiedFreeModel = probeRes.usedModel;
+        lastActiveGeminiModel = probeRes.usedModel;
+        lastVerifiedLatencyMs = probeRes.elapsedMs;
+        updateApiHeaderBadge(probeRes.usedModel, `Free ${probeRes.elapsedMs}ms`);
+        renderRotationQueuePreview();
+        return probeRes;
+      } catch (err) {
+        updateApiHeaderBadge();
+        return null;
+      }
+    }
+
+    function openApiModal() {
+      syncSavedModelsToSelect();
+      const { apiKey, model, autoRotate } = getGeminiConfig();
+      document.getElementById('gemini-api-key-input').value = apiKey;
+      const select = document.getElementById('gemini-model-select');
+      if ([...select.options].some(o => o.value === model)) {
+        select.value = model;
+      }
+      const rotateBox = document.getElementById('gemini-auto-rotate-checkbox');
+      if (rotateBox) rotateBox.checked = autoRotate;
+      document.getElementById('api-test-feedback').style.display = 'none';
+      renderRotationQueuePreview();
+      document.getElementById('api-modal').classList.add('is-open');
+    }
+
+    function closeApiModal() {
+      document.getElementById('api-modal').classList.remove('is-open');
+    }
+
+    function toggleKeyVisibility() {
+      const input = document.getElementById('gemini-api-key-input');
+      const btn = document.getElementById('btn-toggle-key');
+      if (input.type === 'password') {
+        input.type = 'text';
+        btn.textContent = 'Ẩn';
+      } else {
+        input.type = 'password';
+        btn.textContent = 'Hiện';
+      }
+    }
+
+    function saveApiConfig() {
+      const key = document.getElementById('gemini-api-key-input').value.trim();
+      const model = document.getElementById('gemini-model-select').value;
+      const rotateBox = document.getElementById('gemini-auto-rotate-checkbox');
+      const autoRotate = rotateBox ? rotateBox.checked : true;
+      if (key) {
+        localStorage.setItem(STORAGE_KEY_API, key);
+      } else {
+        localStorage.removeItem(STORAGE_KEY_API);
+      }
+      localStorage.setItem(STORAGE_KEY_MODEL, model);
+      localStorage.setItem(STORAGE_KEY_ROTATE, String(autoRotate));
+      bestVerifiedFreeModel = null;
+      lastActiveGeminiModel = model;
+      updateApiHeaderBadge();
+      closeApiModal();
+      if (key) {
+        discoverAndVerifyBestFreeModels();
+      }
+      logToConsole(key ? `Đã kích hoạt Gemini API với mô hình ${model} (Auto-rotate: ${autoRotate ? 'Bật' : 'Tắt'}).` : "Đã chuyển về chế độ Local SQL Engine.", "info");
+    }
+
+    function clearApiKey() {
+      localStorage.removeItem(STORAGE_KEY_API);
+      bestVerifiedFreeModel = null;
+      lastActiveGeminiModel = null;
+      document.getElementById('gemini-api-key-input').value = '';
+      updateApiHeaderBadge();
+      showModalFeedback('Đã xóa Gemini API Key khỏi trình duyệt.', false);
+    }
+
+    function showModalFeedback(msg, isError) {
+      const box = document.getElementById('api-test-feedback');
+      box.style.display = 'block';
+      box.style.backgroundColor = isError ? 'var(--color-danger-bg)' : 'var(--color-success-bg)';
+      box.style.color = isError ? 'var(--color-danger)' : 'var(--color-success)';
+      box.style.border = `1px solid ${isError ? 'var(--color-danger-border)' : 'var(--color-success-border)'}`;
+      box.textContent = msg;
+    }
+
+    async function testGeminiConnection() {
+      const key = document.getElementById('gemini-api-key-input').value.trim();
+      const model = document.getElementById('gemini-model-select').value;
+      const rotateBox = document.getElementById('gemini-auto-rotate-checkbox');
+      const autoRotate = rotateBox ? rotateBox.checked : true;
+      if (!key) {
+        showModalFeedback('Vui lòng nhập Gemini API Key trước khi kiểm tra.', true);
+        return;
+      }
+
+      const btn = document.getElementById('btn-test-api');
+      btn.disabled = true;
+      btn.textContent = 'Đang kiểm tra...';
+
+      try {
+        const res = await callGeminiWithRotation({
+          apiKey: key,
+          primaryModel: model,
+          autoRotate,
+          body: { contents: [{ parts: [{ text: "Trả lời ngắn gọn: OK" }] }] }
+        });
+
+        const note = res.rotatedFrom
+          ? `Model ${res.rotatedFrom} lỗi/chậm, đã tự động xoay sang ${res.usedModel} (${res.elapsedMs}ms)!`
+          : `Kết nối thành công tới ${res.usedModel} (${res.elapsedMs}ms)!`;
+        renderRotationQueuePreview();
+        showModalFeedback(`${note} Nhấn "Lưu cấu hình" để sử dụng.`, false);
+      } catch (err) {
+        renderRotationQueuePreview();
+        showModalFeedback(`Không thể kết nối: ${err.message}`, true);
+      } finally {
+        btn.disabled = false;
+        btn.textContent = 'Kiểm tra kết nối';
+      }
+    }
+
+    async function fetchAvailableModels() {
+      const key = document.getElementById('gemini-api-key-input').value.trim();
+      if (!key) {
+        showModalFeedback('Vui lòng nhập Gemini API Key trước khi tải danh sách model.', true);
+        return;
+      }
+
+      const btn = document.getElementById('btn-fetch-models');
+      const select = document.getElementById('gemini-model-select');
+      const currentVal = select.value;
+      btn.textContent = 'Đang tải...';
+
+      try {
+        const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models?key=${encodeURIComponent(key)}`);
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        const data = await res.json();
+        const models = (data.models || []).filter(m =>
+          Array.isArray(m.supportedGenerationMethods) &&
+          m.supportedGenerationMethods.includes('generateContent') &&
+          m.name.includes('gemini') &&
+          !isNonTextGeminiModel(m.name)
+        );
+
+        if (models.length > 0) {
+          const normalized = models.map(m => ({
+            id: m.name.replace(/^models\//, ''),
+            displayName: m.displayName || 'Google API'
+          })).sort((a, b) => rankGeminiModel(a.id) - rankGeminiModel(b.id));
+
+          saveStoredAvailableModels(normalized);
+
+          const existingValues = new Set([...select.options].map(o => o.value));
+          let dynamicGroup = document.getElementById('optgroup-api-live');
+          if (!dynamicGroup) {
+            dynamicGroup = document.createElement('optgroup');
+            dynamicGroup.id = 'optgroup-api-live';
+            dynamicGroup.label = '🌐 Các Model khác khả dụng trên API Key của bạn';
+            select.appendChild(dynamicGroup);
+          } else {
+            dynamicGroup.innerHTML = '';
+          }
+
+          let added = 0;
+          normalized.forEach(m => {
+            if (!existingValues.has(m.id)) {
+              const opt = document.createElement('option');
+              opt.value = m.id;
+              opt.textContent = `${m.id} (${m.displayName})`;
+              dynamicGroup.appendChild(opt);
+              added++;
+            }
+          });
+
+          if ([...select.options].some(o => o.value === currentVal)) {
+            select.value = currentVal;
+          }
+          renderRotationQueuePreview();
+          showModalFeedback(`Đã đồng bộ danh sách model từ Google (${models.length} model khả dụng${added ? `, thêm mới ${added} model` : ''}) và cập nhật hàng đợi xoay.`, false);
+        }
+      } catch (err) {
+        showModalFeedback(`Không thể tải danh sách model: ${err.message}`, true);
+      } finally {
+        btn.textContent = '↻ Tải danh sách model từ API Key';
+      }
+    }
+
+    /* ==========================================================================
+       4. XỬ LÝ TRUY VẤN SQL (GEMINI API ENGINE & LOCAL SQL ENGINE)
+       ========================================================================== */
+    function clearQueryResultDisplay() {
+      const section = document.getElementById('query-result-section');
+      const countLabel = document.getElementById('query-row-count');
+      const container = document.getElementById('query-result-table');
+      if (section) section.classList.remove('is-visible');
+      if (countLabel) countLabel.textContent = '0 bản ghi';
+      if (container) container.innerHTML = '';
+    }
+
+    function showQueryErrorNotice(message, badgeLabel = 'Lỗi SQL') {
+      const section = document.getElementById('query-result-section');
+      const countLabel = document.getElementById('query-row-count');
+      const container = document.getElementById('query-result-table');
+      if (section && container) {
+        section.classList.add('is-visible');
+        if (countLabel) countLabel.textContent = badgeLabel;
+        container.innerHTML = `<div class="empty-notice" style="color:var(--color-danger); font-weight:600;">${escapeHtml(message)}</div>`;
+      }
+    }
+
+    async function executeEditorSql() {
+      const sqlText = document.getElementById('sql-editor').value.trim();
+      clearQueryResultDisplay();
+      if (!sqlText) {
+        updateFeedbackBanner('error', 'Câu lệnh trống', 'Vui lòng nhập câu lệnh SQL vào trình soạn thảo trước khi thực thi.', 'Local');
+        showQueryErrorNotice('Vui lòng nhập câu lệnh SQL vào trình soạn thảo trước khi thực thi.', 'Câu lệnh trống');
+        return;
+      }
+
+      const { apiKey, model, autoRotate } = getGeminiConfig();
+      const startTime = performance.now();
+
+      const currentStep = LESSON_STEPS[simState.stepIndex];
+      const isRoadmapStepSql = currentStep && normalizeSql(sqlText) === normalizeSql(currentStep.sql);
+      if (isRoadmapStepSql) {
+        simState.completedSteps.add(currentStep.id);
+      }
+
+      // silentUI=true khi có apiKey: render 1 lần duy nhất sau Gemini, không render 2 lần
+      const hasApiKey = Boolean(apiKey);
+      const localResult = await runSqlProgressively(sqlText, startTime, hasApiKey);
+
+      if (!localResult.ok && !hasApiKey) {
+        updateFeedbackBanner('error', 'Lỗi cú pháp SQL', localResult.error || 'Câu lệnh không hợp lệ.', 'Local');
+        showQueryErrorNotice(localResult.error || 'Câu lệnh SQL không hợp lệ.');
+      }
+
+      if (!hasApiKey && localResult.ok && localResult.selectResult) {
+        // Không có API key → render local result ngay
+        renderCustomQueryResult(localResult.selectResult.columns, localResult.selectResult.rows);
+      }
+
+      if (hasApiKey) {
+        await runSqlWithGemini(sqlText, apiKey, model, autoRotate, startTime, localResult, isRoadmapStepSql);
+      }
+
+      buildStepList();
+      updateSchemaVisuals();
+      renderLiveDataTable();
+    }
+
+    function sleepMs(ms) {
+      return new Promise(resolve => setTimeout(resolve, ms));
+    }
+
+    function revealTableFieldsGradually(tableName) {
+      const card = document.getElementById(`card-${tableName}`);
+      if (!card) return;
+      card.classList.remove('is-revealing');
+      const items = card.querySelectorAll('.schema-column-list li');
+      items.forEach((li, i) => {
+        li.style.animationDelay = `${i * 85}ms`;
+      });
+      void card.offsetWidth;
+      card.classList.add('is-revealing');
+      setTimeout(() => {
+        card.classList.remove('is-revealing');
+        items.forEach(li => { li.style.animationDelay = ''; });
+      }, items.length * 85 + 400);
+    }
+
+    function normalizeSql(s) {
+      return s.replace(/--.*$/gm, '').replace(/\s+/g, ' ').trim().toUpperCase();
+    }
+
+    async function runSqlWithGemini(sqlText, apiKey, model, autoRotate, startTime, localResult, isRoadmapStepSql) {
+      const btn = document.getElementById('btn-run-sql');
+      const btnText = document.getElementById('btn-run-text');
+      btn.disabled = true;
+      btnText.textContent = 'Đang xử lý qua Gemini...';
+
+      const systemInstruction = `Bạn là Hệ Quản Trị Cơ Sở Dữ Liệu SQL chuẩn (theo Bài 14 SGK Tin học 11) đang quản lý CSDL Quản lý học sinh (QLHS) gồm 4 bảng:
+1. LOP (Malop CHAR(5) PK, Gvcn VARCHAR(64), Siso INT)
+2. HOCSINH (Stt INT PK, Hoten VARCHAR(64), Gioitinh VARCHAR(10), NgSinh DATE, Sdt CHAR(10), Diachi VARCHAR(128), Lop CHAR(5) FK -> LOP.Malop)
+3. MONHOC (Mamh CHAR(4) PK, Tenmh VARCHAR(64))
+4. KETQUA (Stt INT PK/FK -> HOCSINH.Stt, Mamh CHAR(4) PK/FK -> MONHOC.Mamh, Diem REAL)
+
+Nhiệm vụ:
+- Nhận trạng thái hiện tại của CSDL (JSON) và câu lệnh SQL người dùng nhập.
+- QUAN TRỌNG: Chỉ cập nhật đúng bảng hoặc đối tượng mà câu lệnh SQL yêu cầu. Tuyệt đối KHÔNG tự ý bật các bảng khác thành true hoặc tự nạp dữ liệu khi người dùng chỉ chạy lệnh CREATE DATABASE, CREATE TABLE hay ALTER TABLE.
+- Kiểm tra cú pháp SQL. Nếu sai cú pháp rõ ràng, trả về status="error" và hướng dẫn cách sửa.
+- Trả về kết quả JSON theo đúng cấu trúc:
+{
+  "status": "success" | "error",
+  "statementType": "DDL" | "DML" | "DCL" | "SELECT",
+  "title": "Tóm tắt ngắn gọn kết quả",
+  "explanation": "Giải thích ngắn gọn câu lệnh vừa thực hiện làm gì theo kiến thức Bài 14 SQL",
+  "queryResult": {
+    "columns": ["Tên_Cột_1", "Tên_Cột_2"],
+    "rows": [ {"Tên_Cột_1": "Giá trị 1", "Tên_Cột_2": "Giá trị 2"} ]
+  }
+}`;
+
+      const userPayload = JSON.stringify({
+        currentDatabaseState: {
+          isDbOnline: simState.isDbOnline,
+          tables: simState.tables,
+          pks: simState.pks,
+          fksLinked: simState.fksLinked,
+          dclText: simState.dclText,
+          data: simState.data
+        },
+        userSqlCommand: sqlText
+      });
+
+      try {
+        const result = await callGeminiWithRotation({
+          apiKey,
+          primaryModel: model,
+          autoRotate,
+          body: {
+            systemInstruction: { parts: [{ text: systemInstruction }] },
+            contents: [{ parts: [{ text: userPayload }] }],
+            generationConfig: {
+              temperature: 0.1,
+              responseMimeType: "application/json"
+            }
+          },
+          onRotate: (nextModel) => {
+            btnText.textContent = `Đang xoay sang ${nextModel}...`;
+          }
+        });
+
+        updateApiHeaderBadge(result.usedModel);
+        const rawText = result.data?.candidates?.[0]?.content?.parts?.[0]?.text || '{}';
+        const parsed = JSON.parse(rawText);
+        const elapsed = Math.round(performance.now() - startTime);
+
+        if (parsed.status === 'error' && !localResult?.ok) {
+          const errExplain = parsed.explanation || localResult?.error || 'Câu lệnh không hợp lệ.';
+          updateFeedbackBanner('error', parsed.title || 'Lỗi cú pháp SQL', errExplain, `${result.usedModel} (${elapsed}ms)`);
+          showQueryErrorNotice(errExplain);
+          logToConsole(`[${result.usedModel}] Lỗi: ${errExplain}`, 'err');
+        } else {
+          updateFeedbackBanner('success', parsed.title || localResult?.title || 'Thực thi thành công', parsed.explanation || 'Đã xử lý câu lệnh SQL.', `${result.usedModel} (${elapsed}ms)`);
+          logToConsole(`[${result.usedModel}] ${parsed.title || 'Thành công'} (${elapsed}ms)`, 'ok');
+
+          // Luôn ưu tiên kết quả local engine cho câu SELECT
+          // Nếu local đã thành công → dùng ngay, không dùng Gemini queryResult
+          // Nếu local thất bại nhưng là câu SELECT → chạy lại local một lần nữa
+          const isSelectQuery = /^\s*SELECT\b/i.test(sqlText.replace(/--.*$/gm, ''));
+          if (localResult?.selectResult) {
+            renderCustomQueryResult(localResult.selectResult.columns, localResult.selectResult.rows);
+          } else if (isSelectQuery) {
+            // Local bị lỗi lần trước (exception), thử lại sau khi Gemini xác nhận SQL hợp lệ
+            try {
+              ensureSeedDataReady();
+              const retryResult = executeLocalSelect(sqlText.replace(/--.*$/gm, '').replace(/\s+/g, ' ').trim().replace(/;$/, ''));
+              renderCustomQueryResult(retryResult.columns, retryResult.rows);
+            } catch (retryErr) {
+              // Local engine không xử lý được câu này → fallback Gemini result
+              if (parsed.queryResult && Array.isArray(parsed.queryResult.columns) && parsed.queryResult.columns.length > 0) {
+                renderCustomQueryResult(parsed.queryResult.columns, parsed.queryResult.rows || []);
+              }
+            }
+          } else {
+            hideQueryResultGrid();
+          }
+        }
+      } catch (err) {
+        logToConsole(`Lưu ý Gemini API (${err.message}). Đã xử lý bằng bộ máy SQL nội bộ.`, 'warn');
+        if (!localResult?.ok && localResult?.error) {
+          showQueryErrorNotice(localResult.error);
+        }
+      } finally {
+        btn.disabled = false;
+        btnText.textContent = 'Thực thi câu lệnh SQL';
+      }
+    }
+
+    async function generateSqlFromText() {
+      const promptInput = document.getElementById('nl-prompt-input');
+      const userQuestion = promptInput.value.trim();
+      if (!userQuestion) {
+        executeEditorSql();
+        return;
+      }
+
+      if (simState.data.HOCSINH.length === 0) {
+        initQuickDatabase(true);
+      }
+
+      if (/^(SELECT|INSERT|UPDATE|DELETE|CREATE|ALTER|GRANT|REVOKE)\b/i.test(userQuestion)) {
+        document.getElementById('editor-file-name').textContent = 'custom_query.sql';
+        setEditorValue(userQuestion.endsWith(';') ? userQuestion : `${userQuestion};`);
+        await executeEditorSql();
+        return;
+      }
+
+      const { apiKey, model, autoRotate } = getGeminiConfig();
+      const btn = document.getElementById('btn-nl-sql');
+
+      if (!apiKey) {
+        const errMsg = 'Lỗi: Chưa gắn Gemini API Key. Không thể phân tích yêu cầu truy vấn.';
+        const simTextEl = document.getElementById('diagram-sim-text');
+        if (simTextEl) simTextEl.textContent = errMsg;
+        const simDot = document.getElementById('sim-pulse-dot');
+        if (simDot) simDot.style.backgroundColor = '#dc2626';
+        showQueryErrorNotice(`${errMsg} Vui lòng bấm "Cấu hình Gemini API" ở góc trên bên phải để nhập khóa API.`, 'Lỗi API Key');
+        return;
+      }
+
+      btn.disabled = true;
+      btn.querySelector('span').textContent = 'AI đang phân tích...';
+      clearQueryResultDisplay();
+
+      try {
+        const sysPrompt = `Bạn là chuyên gia SQL (Bài 14 Tin học 11). Hãy chuyển yêu cầu tiếng Việt của người dùng thành câu lệnh SQL chuẩn trên CSDL Quản lý học sinh (QLHS) gồm 4 bảng:
+- LOP(Malop, Gvcn, Siso) — dữ liệu mẫu: '11A1', '11A2'
+- HOCSINH(Stt, Hoten, Gioitinh, NgSinh, Sdt, Diachi, Lop) — Gioitinh: 'Nam' hoặc 'Nữ'; Lop liên kết LOP.Malop
+- MONHOC(Mamh, Tenmh) — dữ liệu mẫu: ('TIN', 'Tin học'), ('TOAN', 'Toán học'), ('VAN', 'Ngữ văn')
+- KETQUA(Stt, Mamh, Diem) — Stt liên kết HOCSINH.Stt; Mamh liên kết MONHOC.Mamh
+
+Quy tắc:
+- Nếu cần lấy thông tin từ nhiều bảng, dùng INNER JOIN ... ON ...
+- Dùng tên bảng đầy đủ (không dùng alias viết tắt), chuỗi dùng nháy đơn ('...').
+- Nếu người dùng lọc theo môn học (ví dụ môn "Tin học"), bắt buộc phải có mệnh đề WHERE MONHOC.Tenmh = 'Tin học' (hoặc KETQUA.Mamh = 'TIN').
+- Nếu người dùng hỏi "Tìm các học sinh thuộc lớp 11A2", dùng SELECT * FROM HOCSINH WHERE Lop = '11A2';
+- Chỉ trả về duy nhất câu lệnh SQL hợp lệ (có thể kèm 1 dòng chú thích -- ở đầu), không bọc markdown, không giải thích dài dòng.`;
+
+        const result = await callGeminiWithRotation({
+          apiKey,
+          primaryModel: model,
+          autoRotate,
+          body: {
+            systemInstruction: { parts: [{ text: sysPrompt }] },
+            contents: [{ parts: [{ text: userQuestion }] }],
+            generationConfig: { temperature: 0.1 }
+          },
+          onRotate: (nextModel) => {
+            btn.querySelector('span').textContent = `Đang xoay sang ${nextModel}...`;
+            const simTextEl = document.getElementById('diagram-sim-text');
+            if (simTextEl) simTextEl.textContent = `Model trước lỗi/chậm, đang chuyển sang ${nextModel}...`;
+          }
+        });
+
+        updateApiHeaderBadge(result.usedModel);
+        let sqlGenerated = (result.data?.candidates?.[0]?.content?.parts?.[0]?.text || '').trim();
+        sqlGenerated = sqlGenerated.replace(/^```sql\s*/i, '').replace(/^```\s*/i, '').replace(/```$/i, '').trim();
+
+        document.getElementById('editor-file-name').textContent = 'ai_query.sql';
+        setEditorValue(sqlGenerated);
+        await executeEditorSql();
+
+        if (result.rotatedFrom) {
+          const simTextEl = document.getElementById('diagram-sim-text');
+          if (simTextEl) simTextEl.textContent = `Đã xoay sang ${result.usedModel} (${result.elapsedMs}ms) và thực thi xong.`;
+        }
+      } catch (err) {
+        logToConsole(`Không thể tạo SQL qua API (${err.message}). Dùng bộ chuyển đổi nội bộ.`, 'warn');
+        const fallbackSql = convertVietnameseToSqlFallback(userQuestion);
+        document.getElementById('editor-file-name').textContent = 'fallback_query.sql';
+        setEditorValue(`-- Yêu cầu: ${userQuestion}\n-- Lưu ý: Gemini API lỗi (${err.message}), đang dùng bộ phân tích nội bộ\n${fallbackSql}`);
+
+        const startTime = performance.now();
+        const localResult = await runSqlProgressively(fallbackSql, startTime, false);
+        const simTextEl = document.getElementById('diagram-sim-text');
+        const simDot = document.getElementById('sim-pulse-dot');
+        if (simTextEl) simTextEl.textContent = `Gemini API lỗi (${err.message}) — đã dùng bộ phân tích nội bộ.`;
+        if (simDot) simDot.style.backgroundColor = '#d97706';
+        if (!localResult.ok && localResult.error) {
+          showQueryErrorNotice(localResult.error);
+        }
+        buildStepList();
+        updateSchemaVisuals();
+        renderLiveDataTable();
+      } finally {
+        btn.disabled = false;
+        btn.querySelector('span').textContent = 'Thực thi truy vấn';
+      }
+    }
+
+    function hasWordToken(text, word) {
+      const escaped = word.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+      return new RegExp(`(?:^|[^a-zA-Z0-9À-ỹ])${escaped}(?:$|[^a-zA-Z0-9À-ỹ])`, 'i').test(text);
+    }
+
+    function analyzeVietnameseQueryIntent(q) {
+      const lower = q.toLowerCase();
+      const hasExamContext = /\b(thi|đã thi|kết quả|điểm)\b/i.test(lower) || lower.includes('có điểm') || lower.includes('đã thi');
+      const isCountIntent = /(?:số lượng|bao nhiêu|có mấy|tổng số|đếm|count)/i.test(lower);
+      const isAvgIntent = lower.includes('trung bình') || lower.includes('điểm tb') || hasWordToken(lower, 'avg');
+      const isMaxIntent = lower.includes('cao nhất') || lower.includes('lớn nhất') || hasWordToken(lower, 'max');
+      const isMinIntent = lower.includes('thấp nhất') || lower.includes('nhỏ nhất') || lower.includes('ít nhất') || hasWordToken(lower, 'min');
+      const isSumIntent = !isCountIntent && (lower.includes('tổng điểm') || lower.includes('tổng sĩ số') || hasWordToken(lower, 'sum'));
+      const hasGroupEach = /(?:theo từng|từng|mỗi)\s+(môn|lớp|giới tính|học sinh)/i.test(lower);
+
+      const selectedCols = [];
+      let needHocSinh = false;
+      let needMonHoc = false;
+      let needKetQua = false;
+      let needLop = false;
+
+      if (lower.includes('họ tên') || lower.includes('tên học sinh') || hasWordToken(lower, 'hoten')) {
+        selectedCols.push('HOCSINH.Hoten');
+        needHocSinh = true;
+      }
+      if (lower.includes('giới tính') || hasWordToken(lower, 'gioitinh')) {
+        selectedCols.push('HOCSINH.Gioitinh');
+        needHocSinh = true;
+      }
+      if (lower.includes('ngày sinh') || hasWordToken(lower, 'ngsinh')) {
+        selectedCols.push('HOCSINH.NgSinh');
+        needHocSinh = true;
+      }
+      if (lower.includes('địa chỉ') || hasWordToken(lower, 'diachi')) {
+        selectedCols.push('HOCSINH.Diachi');
+        needHocSinh = true;
+      }
+      if (hasWordToken(lower, 'sđt') || lower.includes('điện thoại') || hasWordToken(lower, 'sdt')) {
+        selectedCols.push('HOCSINH.Sdt');
+        needHocSinh = true;
+      }
+      if (hasWordToken(lower, 'gvcn') || lower.includes('giáo viên') || lower.includes('chủ nhiệm')) {
+        selectedCols.push('LOP.Gvcn');
+        needLop = true;
+        needHocSinh = true;
+      }
+      if (lower.includes('sĩ số') || hasWordToken(lower, 'siso')) {
+        selectedCols.push('LOP.Siso');
+        needLop = true;
+      }
+      if (hasWordToken(lower, 'môn') || lower.includes('môn học') || hasWordToken(lower, 'tenmh') || hasWordToken(lower, 'mamh')) {
+        selectedCols.push('MONHOC.Tenmh');
+        needMonHoc = true;
+        if (hasExamContext) needKetQua = true;
+      }
+      if (hasWordToken(lower, 'điểm') || lower.includes('kết quả') || hasWordToken(lower, 'diem')) {
+        selectedCols.push('KETQUA.Diem');
+        needKetQua = true;
+      }
+
+      const whereClauses = [];
+
+      // Pha 2: Trích xuất điều kiện lọc WHERE
+      const lopMatch = lower.match(/\b([0-9]{1,2}[a-z][0-9]+)\b/i);
+      if (lopMatch) {
+        whereClauses.push(`HOCSINH.Lop = '${lopMatch[1].toUpperCase()}'`);
+        needHocSinh = true;
+      } else if (simState.data.LOP.length > 0) {
+        const matchedLop = simState.data.LOP.find(l => hasWordToken(lower, l.Malop.toLowerCase()));
+        if (matchedLop) {
+          whereClauses.push(`HOCSINH.Lop = '${matchedLop.Malop}'`);
+          needHocSinh = true;
+        }
+      }
+
+      const isGenderFemale = hasWordToken(lower, 'nữ');
+      const isGenderMale =
+        /(?:giới tính|học sinh|bạn|em)\s+nam(?=$|[^a-zA-Z0-9À-ỹ])|nam\s+sinh/i.test(lower) ||
+        (hasWordToken(lower, 'nam') && !/(?:việt|hà|quảng|miền|phương|tỉnh|huyện|xã)\s+nam|nam\s+(?:định|từ liêm|đàn|sách|kỳ|bộ)/i.test(lower));
+      if (isGenderFemale) {
+        whereClauses.push("HOCSINH.Gioitinh = 'Nữ'");
+        needHocSinh = true;
+      } else if (isGenderMale) {
+        whereClauses.push("HOCSINH.Gioitinh = 'Nam'");
+        needHocSinh = true;
+      }
+
+      const subjects = simState.data.MONHOC.length > 0
+        ? simState.data.MONHOC
+        : [
+            { Mamh: 'TIN', Tenmh: 'Tin học' },
+            { Mamh: 'TOAN', Tenmh: 'Toán học' },
+            { Mamh: 'VAN', Tenmh: 'Ngữ văn' }
+          ];
+      const matchedSubject = subjects.find(mh => {
+        const nameLower = mh.Tenmh.toLowerCase();
+        const codeLower = mh.Mamh.toLowerCase();
+        if (lower.includes(nameLower) || hasWordToken(lower, codeLower)) return true;
+        if (codeLower === 'tin' && hasWordToken(lower, 'tin')) return true;
+        if (codeLower === 'toan' && hasWordToken(lower, 'toán')) return true;
+        if (codeLower === 'van' && hasWordToken(lower, 'văn')) return true;
+        return false;
+      });
+      if (matchedSubject) {
+        whereClauses.push(`MONHOC.Tenmh = '${matchedSubject.Tenmh}'`);
+        needMonHoc = true;
+        needKetQua = true;
+        if (!selectedCols.includes('MONHOC.Tenmh')) selectedCols.push('MONHOC.Tenmh');
+      }
+
+      const scoreOpMatch = lower.match(/(?:^|[^a-zA-Z0-9À-ỹ])điểm(?=$|[^a-zA-Z0-9À-ỹ])[^>=<!\n]{0,35}(>=|<=|<>|!=|=|>|<)\s*(\d+(?:\.\d+)?)/i);
+      const scoreWordMatch = lower.match(/(?:^|[^a-zA-Z0-9À-ỹ])điểm(?=$|[^a-zA-Z0-9À-ỹ])[^\n]{0,35}?(?:^|[^a-zA-Z0-9À-ỹ])(từ|trên|lớn hơn|hơn|dưới|nhỏ hơn|bằng)\s+(\d+(?:\.\d+)?)/i);
+      if (scoreOpMatch) {
+        whereClauses.push(`KETQUA.Diem ${scoreOpMatch[1]} ${scoreOpMatch[2]}`);
+        needKetQua = true;
+        if (!selectedCols.includes('KETQUA.Diem')) selectedCols.push('KETQUA.Diem');
+      } else if (scoreWordMatch) {
+        const wordOpMap = { 'từ': '>=', 'trên': '>', 'lớn hơn': '>', 'hơn': '>', 'dưới': '<', 'nhỏ hơn': '<', 'bằng': '=' };
+        whereClauses.push(`KETQUA.Diem ${wordOpMap[scoreWordMatch[1].toLowerCase()] || '>='} ${scoreWordMatch[2]}`);
+        needKetQua = true;
+        if (!selectedCols.includes('KETQUA.Diem')) selectedCols.push('KETQUA.Diem');
+      }
+
+      if (simState.data.HOCSINH.length > 0) {
+        const matchedStudent = simState.data.HOCSINH.find(hs => hs.Hoten && lower.includes(hs.Hoten.toLowerCase()));
+        if (matchedStudent) {
+          whereClauses.push(`HOCSINH.Hoten = '${matchedStudent.Hoten}'`);
+          needHocSinh = true;
+        }
+        const matchedCity = simState.data.HOCSINH.find(hs => hs.Diachi && lower.includes(hs.Diachi.toLowerCase()));
+        if (matchedCity) {
+          whereClauses.push(`HOCSINH.Diachi = '${matchedCity.Diachi}'`);
+          needHocSinh = true;
+        }
+      }
+
+      return {
+        lower,
+        hasExamContext,
+        isCountIntent,
+        isAvgIntent,
+        isMaxIntent,
+        isMinIntent,
+        isSumIntent,
+        hasGroupEach,
+        selectedCols,
+        whereClauses,
+        needHocSinh,
+        needMonHoc,
+        needKetQua,
+        needLop
+      };
+    }
+
+    function buildFromJoinClause({ needKetQua, needHocSinh, needMonHoc, needLop }) {
+      if (needKetQua) {
+        let clause = 'FROM KETQUA';
+        if (needHocSinh || needLop) clause += '\nINNER JOIN HOCSINH ON KETQUA.Stt = HOCSINH.Stt';
+        if (needMonHoc) clause += '\nINNER JOIN MONHOC ON KETQUA.Mamh = MONHOC.Mamh';
+        if (needLop) clause += '\nINNER JOIN LOP ON HOCSINH.Lop = LOP.Malop';
+        return clause;
+      }
+      if (needHocSinh) {
+        let clause = 'FROM HOCSINH';
+        if (needLop) clause += '\nINNER JOIN LOP ON HOCSINH.Lop = LOP.Malop';
+        return clause;
+      }
+      if (needLop) return 'FROM LOP';
+      if (needMonHoc) return 'FROM MONHOC';
+      return 'FROM HOCSINH';
+    }
+
+    function convertVietnameseToSqlFallback(q) {
+      const intent = analyzeVietnameseQueryIntent(q);
+      const {
+        lower, hasExamContext, isCountIntent, isAvgIntent, isMaxIntent, isMinIntent, isSumIntent,
+        hasGroupEach, selectedCols, whereClauses
+      } = intent;
+      let { needHocSinh, needMonHoc, needKetQua, needLop } = intent;
+
+      // Pha 3A: Xử lý ý định ĐẾM (COUNT)
+      if (isCountIntent) {
+        const groupTarget = lower.match(/(?:theo từng|từng|mỗi)\s+(môn|lớp|giới tính)/i)?.[1]?.toLowerCase() || null;
+
+        if (groupTarget === 'lớp') {
+          needHocSinh = true;
+          const fromJoin = buildFromJoinClause({ needKetQua, needHocSinh, needMonHoc, needLop });
+          const countExpr = needKetQua ? 'COUNT(DISTINCT KETQUA.Stt)' : 'COUNT(*)';
+          const wherePart = whereClauses.length > 0 ? `\nWHERE ${whereClauses.join(' AND ')}` : '';
+          return `SELECT HOCSINH.Lop, ${countExpr} AS SoLuongHocSinh\n${fromJoin}${wherePart}\nGROUP BY HOCSINH.Lop;`;
+        }
+
+        if (groupTarget === 'môn') {
+          needKetQua = true;
+          needMonHoc = true;
+          const fromJoin = buildFromJoinClause({ needKetQua, needHocSinh, needMonHoc, needLop });
+          const wherePart = whereClauses.length > 0 ? `\nWHERE ${whereClauses.join(' AND ')}` : '';
+          return `SELECT MONHOC.Tenmh, COUNT(DISTINCT KETQUA.Stt) AS SoLuongHocSinh\n${fromJoin}${wherePart}\nGROUP BY MONHOC.Tenmh;`;
+        }
+
+        if (groupTarget === 'giới tính') {
+          needHocSinh = true;
+          const fromJoin = buildFromJoinClause({ needKetQua, needHocSinh, needMonHoc, needLop });
+          const wherePart = whereClauses.length > 0 ? `\nWHERE ${whereClauses.join(' AND ')}` : '';
+          return `SELECT HOCSINH.Gioitinh, COUNT(*) AS SoLuongHocSinh\n${fromJoin}${wherePart}\nGROUP BY HOCSINH.Gioitinh;`;
+        }
+
+        const mentionsSubject = hasWordToken(lower, 'môn') || lower.includes('môn học');
+        const mentionsStudent = lower.includes('học sinh') || hasWordToken(lower, 'bạn');
+        const mentionsClass = hasWordToken(lower, 'lớp');
+
+        if (mentionsSubject && !mentionsStudent) {
+          if (hasExamContext) {
+            needKetQua = true;
+            const needJoinMonHoc = whereClauses.some(w => w.includes('MONHOC.'));
+            const fromJoin = buildFromJoinClause({ needKetQua, needHocSinh, needMonHoc: needJoinMonHoc, needLop });
+            const wherePart = whereClauses.length > 0 ? `\nWHERE ${whereClauses.join(' AND ')}` : '';
+            return `SELECT COUNT(DISTINCT KETQUA.Mamh) AS SoLuongMonDaThi\n${fromJoin}${wherePart};`;
+          }
+          return `SELECT COUNT(*) AS SoLuongMonHoc\nFROM MONHOC;`;
+        }
+
+        if (mentionsClass && !mentionsStudent && !hasExamContext) {
+          return `SELECT COUNT(*) AS SoLuongLop\nFROM LOP;`;
+        }
+
+        // Đếm học sinh
+        if (hasExamContext || needKetQua) {
+          needKetQua = true;
+          const fromJoin = buildFromJoinClause({ needKetQua, needHocSinh, needMonHoc, needLop });
+          const wherePart = whereClauses.length > 0 ? `\nWHERE ${whereClauses.join(' AND ')}` : '';
+          return `SELECT COUNT(DISTINCT KETQUA.Stt) AS SoLuongHocSinh\n${fromJoin}${wherePart};`;
+        }
+
+        needHocSinh = true;
+        const fromJoin = buildFromJoinClause({ needKetQua: false, needHocSinh, needMonHoc: false, needLop });
+        const wherePart = whereClauses.length > 0 ? `\nWHERE ${whereClauses.join(' AND ')}` : '';
+        return `SELECT COUNT(*) AS SoLuongHocSinh\n${fromJoin}${wherePart};`;
+      }
+
+      // Pha 3B: Xử lý AVG / MAX / MIN / SUM
+      if (isAvgIntent) {
+        needKetQua = true;
+        needMonHoc = true;
+        const fromJoin = buildFromJoinClause({ needKetQua, needHocSinh, needMonHoc, needLop });
+        const wherePart = whereClauses.length > 0 ? `\nWHERE ${whereClauses.join(' AND ')}` : '';
+        return `SELECT MONHOC.Tenmh, AVG(KETQUA.Diem) AS DiemTB\n${fromJoin}${wherePart}\nGROUP BY MONHOC.Tenmh;`;
+      }
+
+      if (isMaxIntent || isMinIntent) {
+        const fn = isMaxIntent ? 'MAX' : 'MIN';
+        const alias = isMaxIntent ? 'DiemCaoNhat' : 'DiemThapNhat';
+
+        if (lower.includes('sĩ số')) {
+          return `SELECT ${fn}(LOP.Siso) AS ${isMaxIntent ? 'SiSoCaoNhat' : 'SiSoThapNhat'}\nFROM LOP;`;
+        }
+
+        needKetQua = true;
+        if (hasGroupEach && lower.includes('môn')) {
+          needMonHoc = true;
+          const fromJoin = buildFromJoinClause({ needKetQua, needHocSinh, needMonHoc, needLop });
+          const wherePart = whereClauses.length > 0 ? `\nWHERE ${whereClauses.join(' AND ')}` : '';
+          return `SELECT MONHOC.Tenmh, ${fn}(KETQUA.Diem) AS ${alias}\n${fromJoin}${wherePart}\nGROUP BY MONHOC.Tenmh;`;
+        }
+
+        if (lower.includes('học sinh')) {
+          needHocSinh = true;
+          needMonHoc = true;
+          const fromJoin = buildFromJoinClause({ needKetQua, needHocSinh, needMonHoc, needLop });
+          const wherePart = whereClauses.length > 0 ? `\nWHERE ${whereClauses.join(' AND ')}` : '';
+          return `SELECT HOCSINH.Hoten, HOCSINH.Lop, MONHOC.Tenmh, KETQUA.Diem\n${fromJoin}${wherePart}\nORDER BY KETQUA.Diem ${isMaxIntent ? 'DESC' : 'ASC'};`;
+        }
+
+        const fromJoin = buildFromJoinClause({ needKetQua, needHocSinh, needMonHoc, needLop });
+        const wherePart = whereClauses.length > 0 ? `\nWHERE ${whereClauses.join(' AND ')}` : '';
+        return `SELECT ${fn}(KETQUA.Diem) AS ${alias}\n${fromJoin}${wherePart};`;
+      }
+
+      if (isSumIntent) {
+        if (lower.includes('sĩ số')) {
+          return `SELECT SUM(LOP.Siso) AS TongSiSo\nFROM LOP;`;
+        }
+        needKetQua = true;
+        const fromJoin = buildFromJoinClause({ needKetQua, needHocSinh, needMonHoc, needLop });
+        const wherePart = whereClauses.length > 0 ? `\nWHERE ${whereClauses.join(' AND ')}` : '';
+        return `SELECT SUM(KETQUA.Diem) AS TongDiem\n${fromJoin}${wherePart};`;
+      }
+
+      // Pha 4: Truy vấn danh sách thông thường (SELECT)
+      if (lower.includes('họ tên') || lower.includes('tên học sinh') || (lower.includes('học sinh') && selectedCols.length > 0)) {
+        if (!selectedCols.includes('HOCSINH.Hoten')) {
+          selectedCols.unshift('HOCSINH.Hoten', 'HOCSINH.Lop');
+          needHocSinh = true;
+        }
+      }
+
+      const cleanedForCols = lower
+        .replace(/(?:thuộc|ở|của|trong)?\s*lớp\s*[0-9]{1,2}[a-z][0-9]+/gi, '')
+        .replace(/(?:giới tính)?\s*(?:nam|nữ)/gi, '');
+
+      if ((hasWordToken(cleanedForCols, 'lớp') || hasWordToken(cleanedForCols, 'lop')) && !selectedCols.includes('HOCSINH.Lop')) {
+        selectedCols.push('HOCSINH.Lop');
+        needHocSinh = true;
+      }
+
+      if (selectedCols.length > 0) {
+        const fromJoin = buildFromJoinClause({ needKetQua, needHocSinh, needMonHoc, needLop });
+        let sql = `SELECT ${selectedCols.join(', ')}\n${fromJoin}`;
+        if (whereClauses.length > 0) {
+          sql += `\nWHERE ${whereClauses.join(' AND ')}`;
+        }
+        if (needKetQua && selectedCols.includes('KETQUA.Diem')) {
+          sql += `\nORDER BY KETQUA.Diem DESC`;
+        }
+        return sql + ';';
+      }
+
+      if (whereClauses.length > 0) {
+        const fromJoin = buildFromJoinClause({ needKetQua, needHocSinh: true, needMonHoc, needLop });
+        return `SELECT * ${fromJoin}\nWHERE ${whereClauses.join(' AND ')};`;
+      }
+      return `SELECT * FROM HOCSINH;`;
+    }
+
+    async function runSqlProgressively(sqlText, startTime, silentUI = false) {
+      const cleaned = sqlText
+        .split('\n')
+        .map(line => line.replace(/--.*$/, '').trim())
+        .join(' ')
+        .trim();
+
+      const statements = cleaned.split(';').map(s => s.trim()).filter(Boolean);
+      if (statements.length === 0) {
+        return { ok: false, error: 'Không có câu lệnh SQL hợp lệ để thực thi.' };
+      }
+
+      let lastSelectResult = null;
+      let actionsSummary = [];
+      const simTextEl = document.getElementById('diagram-sim-text');
+      const simDot = document.getElementById('sim-pulse-dot');
+
+      try {
+        for (let i = 0; i < statements.length; i++) {
+          const stmt = statements[i];
+          const upper = stmt.toUpperCase();
+
+          if (i > 0) {
+            await sleepMs(620);
+          }
+
+          activeFlowLines.clear();
+          simState.newlyDrawnFk = null;
+
+          if (upper.startsWith('CREATE DATABASE')) {
+            simState.isDbOnline = true;
+            actionsSummary.push('Khởi tạo CSDL QLHS');
+            if (simTextEl) simTextEl.textContent = 'Đang khởi tạo không gian Cơ sở dữ liệu QLHS...';
+            if (simDot) simDot.style.backgroundColor = '#16a34a';
+          } else if (upper.startsWith('CREATE TABLE')) {
+            simState.isDbOnline = true;
+            const match = stmt.match(/CREATE\s+TABLE\s+([a-zA-Z0-9_]+)/i);
+            const tName = match ? match[1].toUpperCase() : '';
+            if (simState.tables.hasOwnProperty(tName)) {
+              const wasCreated = simState.tables[tName];
+              simState.tables[tName] = true;
+              simState.activeTab = tName;
+              actionsSummary.push(`Tạo bảng ${tName}`);
+              if (simTextEl) simTextEl.textContent = `Đang thêm cấu trúc bảng ${tName} và các trường thuộc tính...`;
+              if (simDot) simDot.style.backgroundColor = '#0284c7';
+              if (!wasCreated) {
+                revealTableFieldsGradually(tName);
+              }
+            } else {
+              throw new Error(`Bảng '${tName}' không nằm trong sơ đồ 4 bảng (HOCSINH, LOP, MONHOC, KETQUA).`);
+            }
+          } else if (upper.startsWith('ALTER TABLE')) {
+            simState.isDbOnline = true;
+            const tMatch = stmt.match(/ALTER\s+TABLE\s+([a-zA-Z0-9_]+)/i);
+            const tName = tMatch ? tMatch[1].toUpperCase() : '';
+
+            if (upper.includes('PRIMARY KEY') && simState.pks.hasOwnProperty(tName)) {
+              simState.tables[tName] = true;
+              simState.pks[tName] = true;
+              actionsSummary.push(`Đặt khóa chính bảng ${tName}`);
+              if (simTextEl) simTextEl.textContent = `Đã thêm Khóa Chính (PK) cho bảng ${tName}.`;
+              if (simDot) simDot.style.backgroundColor = '#d97706';
+            } else if (upper.includes('FOREIGN KEY')) {
+              const refMatch = stmt.match(/REFERENCES\s+([a-zA-Z0-9_]+)/i);
+              const refTable = refMatch ? refMatch[1].toUpperCase() : '';
+
+              if (tName === 'HOCSINH' && refTable === 'LOP') {
+                simState.tables.HOCSINH = true;
+                simState.tables.LOP = true;
+                simState.pks.HOCSINH = true;
+                simState.pks.LOP = true;
+                simState.fks['rel-hs-lop'] = true;
+                simState.newlyDrawnFk = 'rel-hs-lop';
+                activeFlowLines.add('rel-hs-lop');
+                if (simTextEl) simTextEl.textContent = 'Đang nối Khóa Ngoài (1/3): HOCSINH(Lop) ──► LOP(Malop)...';
+              } else if (tName === 'KETQUA' && refTable === 'HOCSINH') {
+                simState.tables.KETQUA = true;
+                simState.tables.HOCSINH = true;
+                simState.pks.KETQUA = true;
+                simState.pks.HOCSINH = true;
+                simState.fks['rel-kq-hs'] = true;
+                simState.newlyDrawnFk = 'rel-kq-hs';
+                activeFlowLines.add('rel-kq-hs');
+                if (simTextEl) simTextEl.textContent = 'Đang nối Khóa Ngoài (2/3): KETQUA(Stt) ──► HOCSINH(Stt)...';
+              } else if (tName === 'KETQUA' && refTable === 'MONHOC') {
+                simState.tables.KETQUA = true;
+                simState.tables.MONHOC = true;
+                simState.pks.KETQUA = true;
+                simState.pks.MONHOC = true;
+                simState.fks['rel-kq-mh'] = true;
+                simState.newlyDrawnFk = 'rel-kq-mh';
+                activeFlowLines.add('rel-kq-mh');
+                if (simTextEl) simTextEl.textContent = 'Đang nối Khóa Ngoài (3/3): KETQUA(Mamh) ──► MONHOC(Mamh)...';
+              }
+              simState.fksLinked = Object.values(simState.fks).some(Boolean);
+              if (simDot) simDot.style.backgroundColor = '#9333ea';
+              actionsSummary.push(`Nối khóa ngoài ${tName} -> ${refTable}`);
+            }
+          } else if (upper.startsWith('INSERT INTO')) {
+            simState.isDbOnline = true;
+            const mTbl = stmt.match(/INSERT\s+INTO\s+([a-zA-Z0-9_]+)/i);
+            const tName = mTbl ? mTbl[1].toUpperCase() : '';
+            if (simState.tables.hasOwnProperty(tName)) {
+              simState.tables[tName] = true;
+              simState.pks[tName] = true;
+            }
+            const count = executeLocalInsert(stmt);
+            const card = document.getElementById(`card-${tName}`);
+            if (card) {
+              card.classList.remove('is-pulsing');
+              void card.offsetWidth;
+              card.classList.add('is-pulsing');
+            }
+            if (simTextEl) simTextEl.textContent = `Đang thêm ${count} dòng dữ liệu vào bảng ${tName}...`;
+            if (simDot) simDot.style.backgroundColor = '#16a34a';
+            actionsSummary.push(`Thêm ${count} dòng vào ${tName}`);
+          } else if (upper.startsWith('UPDATE')) {
+            ensureSeedDataReady();
+            const count = executeLocalUpdate(stmt);
+            if (simTextEl) simTextEl.textContent = `Đã cập nhật ${count} dòng dữ liệu bằng lệnh UPDATE.`;
+            actionsSummary.push(`Cập nhật ${count} dòng dữ liệu`);
+          } else if (upper.startsWith('DELETE')) {
+            ensureSeedDataReady();
+            const count = executeLocalDelete(stmt);
+            if (simTextEl) simTextEl.textContent = `Đã xóa ${count} dòng dữ liệu bằng lệnh DELETE.`;
+            actionsSummary.push(`Đã xóa ${count} dòng dữ liệu`);
+          } else if (upper.startsWith('GRANT') || upper.startsWith('REVOKE')) {
+            simState.isDbOnline = true;
+            if (upper.startsWith('GRANT')) {
+              const m = stmt.match(/GRANT\s+(.+?)\s+ON\s+(.+?)\s+TO\s+([a-zA-Z0-9_]+)/i);
+              simState.dclText = m ? `${m[3]}: ${m[1].toUpperCase()}` : 'Đã cấp quyền GRANT';
+              actionsSummary.push(`Cấp quyền truy cập (${simState.dclText})`);
+            } else {
+              const m = stmt.match(/REVOKE\s+(.+?)\s+ON\s+(.+?)\s+FROM\s+([a-zA-Z0-9_]+)/i);
+              simState.dclText = m ? `${simState.dclText} | Thu hồi ${m[1].toUpperCase()} từ ${m[3]}` : 'Đã thu hồi quyền REVOKE';
+              actionsSummary.push('Thu hồi quyền bằng REVOKE');
+            }
+            if (simTextEl) simTextEl.textContent = `Đã áp dụng phân quyền DCL (${simState.dclText}).`;
+          } else if (upper.startsWith('SELECT')) {
+            ensureSeedDataReady();
+            try {
+              lastSelectResult = executeLocalSelect(stmt);
+            } catch (selectErr) {
+              console.warn('[LocalSQL] executeLocalSelect lỗi:', selectErr.message, '— sẽ dùng Gemini fallback.');
+              lastSelectResult = null;
+              throw selectErr; // re-throw để outer catch hiển thị lỗi đúng
+            }
+            if (upper.includes('HOCSINH') && upper.includes('KETQUA')) activeFlowLines.add('rel-kq-hs');
+            if (upper.includes('MONHOC') && upper.includes('KETQUA')) activeFlowLines.add('rel-kq-mh');
+            if (upper.includes('HOCSINH') && upper.includes('LOP')) activeFlowLines.add('rel-hs-lop');
+            if (simTextEl) {
+              simTextEl.textContent = activeFlowLines.size > 0
+                ? 'Đang kết nối dữ liệu INNER JOIN qua các dây quan hệ PK ── FK...'
+                : `Đã trích xuất ${lastSelectResult.rows.length} bản ghi bằng lệnh SELECT.`;
+            }
+            if (simDot) simDot.style.backgroundColor = '#2563eb';
+            actionsSummary.push(`Truy vấn SELECT trả về ${lastSelectResult.rows.length} bản ghi`);
+          } else {
+            throw new Error(`Câu lệnh chưa được nhận diện: "${stmt.slice(0, 35)}...".`);
+          }
+
+          updateSchemaVisuals();
+          renderLiveDataTable();
+        }
+
+        const title = actionsSummary.join(' • ');
+
+        if (!silentUI) {
+          if (lastSelectResult) {
+            renderCustomQueryResult(lastSelectResult.columns, lastSelectResult.rows);
+          } else {
+            hideQueryResultGrid();
+          }
+        }
+
+        return { ok: true, title, selectResult: lastSelectResult };
+      } catch (err) {
+        if (simTextEl) simTextEl.textContent = `Lỗi SQL: ${err.message}`;
+        if (simDot) simDot.style.backgroundColor = '#dc2626';
+        return { ok: false, error: err.message };
+      }
+    }
+
+    function getDefaultSeedData() {
+      return {
+        LOP: [
+          { Malop: '11A1', Gvcn: 'Nguyễn Văn Hùng', Siso: 42 },
+          { Malop: '11A2', Gvcn: 'Trần Thị Mai', Siso: 40 }
+        ],
+        HOCSINH: [
+          { Stt: 1, Hoten: 'Lê Minh Anh', Gioitinh: 'Nữ', NgSinh: '2008-05-14', Sdt: '0912345678', Diachi: 'Hà Nội', Lop: '11A1' },
+          { Stt: 2, Hoten: 'Phạm Quốc Bảo', Gioitinh: 'Nam', NgSinh: '2008-09-20', Sdt: '0987654321', Diachi: 'Đà Nẵng', Lop: '11A1' },
+          { Stt: 3, Hoten: 'Hoàng Thảo Chi', Gioitinh: 'Nữ', NgSinh: '2008-11-02', Sdt: '0905112233', Diachi: 'Huế', Lop: '11A2' }
+        ],
+        MONHOC: [
+          { Mamh: 'TIN', Tenmh: 'Tin học' },
+          { Mamh: 'TOAN', Tenmh: 'Toán học' },
+          { Mamh: 'VAN', Tenmh: 'Ngữ văn' }
+        ],
+        KETQUA: [
+          { Stt: 1, Mamh: 'TIN', Diem: 9.5 },
+          { Stt: 1, Mamh: 'TOAN', Diem: 8.8 },
+          { Stt: 2, Mamh: 'TIN', Diem: 8.0 },
+          { Stt: 3, Mamh: 'VAN', Diem: 9.0 }
+        ]
+      };
+    }
+
+    function ensureTablesReady() {
+      simState.isDbOnline = true;
+      ['HOCSINH', 'LOP', 'MONHOC', 'KETQUA'].forEach(t => {
+        simState.tables[t] = true;
+        simState.pks[t] = true;
+      });
+      simState.fks = { 'rel-hs-lop': true, 'rel-kq-hs': true, 'rel-kq-mh': true };
+      simState.fksLinked = true;
+    }
+
+    function ensureSeedDataReady() {
+      ensureTablesReady();
+      const seed = getDefaultSeedData();
+      ['LOP', 'HOCSINH', 'MONHOC', 'KETQUA'].forEach(t => {
+        if (simState.data[t].length === 0) {
+          simState.data[t] = JSON.parse(JSON.stringify(seed[t]));
+        }
+      });
+    }
+
+    function executeLocalInsert(stmt) {
+      const m = stmt.match(/INSERT\s+INTO\s+([a-zA-Z0-9_]+)\s*(?:\([^)]+\))?\s*VALUES\s*([\s\S]+)$/i);
+      if (!m) throw new Error('Cú pháp INSERT INTO chưa đúng chuẩn: INSERT INTO <bảng> VALUES (...);');
+      const table = m[1].toUpperCase();
+      if (!TABLE_SCHEMAS[table]) throw new Error(`Bảng ${table} không tồn tại trong CSDL QLHS.`);
+
+      const cols = TABLE_SCHEMAS[table];
+      const tupleMatches = [...m[2].matchAll(/\(([^)]+)\)/g)];
+      if (tupleMatches.length === 0) throw new Error('Không tìm thấy danh sách giá trị trong dấu ngoặc đơn (...).');
+
+      let inserted = 0;
+      tupleMatches.forEach(tm => {
+        const rawVals = tm[1].split(',').map(v => v.trim().replace(/^['"]|['"]$/g, ''));
+        const rowObj = {};
+        cols.forEach((col, i) => {
+          let val = rawVals[i] !== undefined ? rawVals[i] : '';
+          if (col === 'Stt' || col === 'Siso') val = Number(val);
+          if (col === 'Diem') val = parseFloat(val);
+          rowObj[col] = val;
+        });
+
+        if (table === 'LOP') {
+          const idx = simState.data.LOP.findIndex(r => r.Malop === rowObj.Malop);
+          if (idx >= 0) simState.data.LOP[idx] = rowObj; else simState.data.LOP.push(rowObj);
+        } else if (table === 'HOCSINH') {
+          const idx = simState.data.HOCSINH.findIndex(r => r.Stt === rowObj.Stt);
+          if (idx >= 0) simState.data.HOCSINH[idx] = rowObj; else simState.data.HOCSINH.push(rowObj);
+        } else if (table === 'MONHOC') {
+          const idx = simState.data.MONHOC.findIndex(r => r.Mamh === rowObj.Mamh);
+          if (idx >= 0) simState.data.MONHOC[idx] = rowObj; else simState.data.MONHOC.push(rowObj);
+        } else if (table === 'KETQUA') {
+          const idx = simState.data.KETQUA.findIndex(r => r.Stt === rowObj.Stt && r.Mamh === rowObj.Mamh);
+          if (idx >= 0) simState.data.KETQUA[idx] = rowObj; else simState.data.KETQUA.push(rowObj);
+        }
+        inserted++;
+      });
+
+      simState.activeTab = table;
+      return inserted;
+    }
+
+    function executeLocalUpdate(stmt) {
+      const m = stmt.match(/UPDATE\s+([a-zA-Z0-9_]+)\s+SET\s+(.+?)(?:\s+WHERE\s+(.+))?$/i);
+      if (!m) throw new Error('Cú pháp UPDATE chưa đúng: UPDATE <bảng> SET <cột> = <giá trị> WHERE <điều kiện>;');
+      const table = m[1].toUpperCase();
+      if (!simState.data[table]) throw new Error(`Bảng ${table} không tồn tại.`);
+
+      const setPart = m[2].trim();
+      const wherePart = m[3] ? m[3].trim() : '';
+
+      const assignments = setPart.split(',').map(pair => {
+        const [k, v] = pair.split('=').map(s => s.trim());
+        const cleanVal = v.replace(/^['"]|['"]$/g, '');
+        return { key: matchColumnCase(table, k), val: isNaN(cleanVal) ? cleanVal : Number(cleanVal) };
+      });
+
+      let updatedCount = 0;
+      simState.data[table].forEach((row, rowIndex) => {
+        if (!wherePart || evaluateWhereRow(row, wherePart)) {
+          assignments.forEach(a => {
+            row[a.key] = a.val;
+            if (!simState.updatedCells) simState.updatedCells = new Set();
+            simState.updatedCells.add(`${table}:${rowIndex}:${a.key}`);
+          });
+          updatedCount++;
+        }
+      });
+
+      simState.activeTab = table;
+      return updatedCount;
+    }
+
+    function executeLocalDelete(stmt) {
+      const m = stmt.match(/DELETE\s+FROM\s+([a-zA-Z0-9_]+)(?:\s+WHERE\s+(.+))?$/i);
+      if (!m) throw new Error('Cú pháp DELETE chưa đúng: DELETE FROM <bảng> WHERE <điều kiện>;');
+      const table = m[1].toUpperCase();
+      if (!simState.data[table]) throw new Error(`Bảng ${table} không tồn tại.`);
+
+      const wherePart = m[2] ? m[2].trim() : '';
+      const before = simState.data[table].length;
+      simState.data[table] = simState.data[table].filter(row => wherePart ? !evaluateWhereRow(row, wherePart) : false);
+      simState.activeTab = table;
+      return before - simState.data[table].length;
+    }
+
+    function executeLocalSelect(stmt) {
+      const selectMatch = stmt.match(/SELECT\s+(DISTINCT\s+)?(.+?)\s+FROM\s+([a-zA-Z0-9_]+)(?:\s+(?:AS\s+)?([a-zA-Z0-9_]+))?([\s\S]*)$/i);
+      if (!selectMatch) throw new Error('Cú pháp SELECT chưa đúng: SELECT <các trường> FROM <tên bảng> ...');
+
+      const isDistinct = Boolean(selectMatch[1]);
+      const selectFieldsRaw = selectMatch[2].trim();
+      const baseTable = selectMatch[3].toUpperCase();
+      const rawAlias = selectMatch[4];
+      const baseAlias = (rawAlias && !/^(INNER|LEFT|RIGHT|JOIN|WHERE|GROUP|ORDER)$/i.test(rawAlias))
+        ? rawAlias.toUpperCase()
+        : null;
+      const tail = (rawAlias && !baseAlias ? rawAlias + ' ' : '') + (selectMatch[5] || '');
+
+      if (!simState.data[baseTable]) {
+        throw new Error(`Bảng ${baseTable} không tồn tại trong CSDL QLHS.`);
+      }
+
+      const joinedTables = [baseTable];
+      let combinedRows = simState.data[baseTable].map(r => {
+        const prefixed = { ...r };
+        Object.keys(r).forEach(k => {
+          prefixed[`${baseTable}.${k}`] = r[k];
+          if (baseAlias) prefixed[`${baseAlias}.${k}`] = r[k];
+        });
+        return prefixed;
+      });
+
+      const joinRegex = /INNER\s+JOIN\s+([a-zA-Z0-9_]+)(?:\s+(?:AS\s+)?([a-zA-Z0-9_]+))?\s+ON\s+([a-zA-Z0-9_.]+)\s*=\s*([a-zA-Z0-9_.]+)/gi;
+      let jm;
+      while ((jm = joinRegex.exec(tail)) !== null) {
+        const joinTable = jm[1].toUpperCase();
+        const joinAlias = (jm[2] && !/^ON$/i.test(jm[2])) ? jm[2].toUpperCase() : null;
+        const leftKey = jm[3].trim();
+        const rightKey = jm[4].trim();
+        const joinData = simState.data[joinTable] || [];
+        if (!joinedTables.includes(joinTable)) joinedTables.push(joinTable);
+
+        const nextRows = [];
+        combinedRows.forEach(leftRow => {
+          joinData.forEach(rightRow => {
+            const candidate = { ...leftRow };
+            Object.keys(rightRow).forEach(k => {
+              if (candidate[k] === undefined) candidate[k] = rightRow[k];
+              candidate[`${joinTable}.${k}`] = rightRow[k];
+              if (joinAlias) candidate[`${joinAlias}.${k}`] = rightRow[k];
+            });
+            const lv = resolveField(candidate, leftKey);
+            const rv = resolveField(candidate, rightKey);
+            if (lv !== '' && rv !== '' && String(lv) === String(rv)) {
+              nextRows.push(candidate);
+            }
+          });
+        });
+        combinedRows = nextRows;
+      }
+
+      const whereMatch = tail.match(/WHERE\s+(.+?)(?=\s+GROUP\s+BY|\s+ORDER\s+BY|$)/i);
+      const groupMatch = tail.match(/GROUP\s+BY\s+(.+?)(?=\s+ORDER\s+BY|$)/i);
+      const orderMatch = tail.match(/ORDER\s+BY\s+(.+?)$/i);
+
+      if (whereMatch) {
+        const condStr = whereMatch[1].trim();
+        combinedRows = combinedRows.filter(r => evaluateWhereRow(r, condStr));
+      }
+
+      if (groupMatch || /\b(AVG|COUNT|MAX|MIN|SUM)\s*\(/i.test(selectFieldsRaw)) {
+        return computeAggregateSelect(
+          combinedRows,
+          selectFieldsRaw,
+          groupMatch ? groupMatch[1].trim() : null,
+          orderMatch ? orderMatch[1].trim() : null
+        );
+      }
+
+      if (orderMatch) {
+        const orderParts = orderMatch[1].trim().split(/\s+/);
+        const orderCol = orderParts[0];
+        const isDesc = (orderParts[1] || '').toUpperCase() === 'DESC';
+        combinedRows.sort((a, b) => {
+          const va = resolveField(a, orderCol);
+          const vb = resolveField(b, orderCol);
+          if (va < vb) return isDesc ? 1 : -1;
+          if (va > vb) return isDesc ? -1 : 1;
+          return 0;
+        });
+      }
+
+      let outColumns = [];
+      let outRows = [];
+      if (selectFieldsRaw === '*') {
+        if (joinedTables.length === 1) {
+          outColumns = TABLE_SCHEMAS[baseTable] ? [...TABLE_SCHEMAS[baseTable]] : Object.keys(combinedRows[0] || {}).filter(k => !k.includes('.'));
+        } else {
+          outColumns = joinedTables.flatMap(t => (TABLE_SCHEMAS[t] || []).map(c => `${t}.${c}`));
+        }
+        outRows = combinedRows.map(r => {
+          const obj = {};
+          outColumns.forEach(c => { obj[c] = resolveField(r, c); });
+          return obj;
+        });
+      } else {
+        const fieldSpecs = selectFieldsRaw.split(',').map(f => f.trim());
+        outColumns = fieldSpecs.map(f => {
+          const asMatch = f.match(/^(.+?)\s+AS\s+([a-zA-Z0-9_]+)$/i);
+          return asMatch ? asMatch[2].trim() : f.replace(/^[a-zA-Z0-9_]+\./, '');
+        });
+
+        outRows = combinedRows.map(r => {
+          const obj = {};
+          fieldSpecs.forEach((f, idx) => {
+            const asMatch = f.match(/^(.+?)\s+AS\s+([a-zA-Z0-9_]+)$/i);
+            const rawField = asMatch ? asMatch[1].trim() : f;
+            obj[outColumns[idx]] = resolveField(r, rawField);
+          });
+          return obj;
+        });
+      }
+
+      if (isDistinct) {
+        const seen = new Set();
+        outRows = outRows.filter(row => {
+          const key = JSON.stringify(row);
+          if (seen.has(key)) return false;
+          seen.add(key);
+          return true;
+        });
+      }
+
+      return { columns: outColumns, rows: outRows };
+    }
+
+    function computeAggregateSelect(rows, selectFieldsRaw, groupByField, orderByClause = null) {
+      const specs = selectFieldsRaw.split(',').map(s => s.trim());
+      const groups = new Map();
+
+      if (groupByField) {
+        rows.forEach(r => {
+          const key = String(resolveField(r, groupByField) ?? '');
+          if (!groups.has(key)) groups.set(key, []);
+          groups.get(key).push(r);
+        });
+      } else {
+        groups.set('__ALL__', rows);
+      }
+
+      const outColumns = [];
+      const outRows = [];
+
+      specs.forEach(sp => {
+        const asMatch = sp.match(/^(.+?)\s+AS\s+([a-zA-Z0-9_]+)$/i);
+        const label = asMatch ? asMatch[2].trim() : sp.replace(/^[a-zA-Z0-9_]+\./, '');
+        outColumns.push(label);
+      });
+
+      groups.forEach((groupRows, groupKey) => {
+        if (groupRows.length === 0 && groupByField) return;
+        const rowObj = {};
+        specs.forEach((sp, i) => {
+          const colName = outColumns[i];
+          const asMatch = sp.match(/^(.+?)\s+AS\s+([a-zA-Z0-9_]+)$/i);
+          const expr = asMatch ? asMatch[1].trim() : sp;
+          const aggMatch = expr.match(/^(AVG|COUNT|MAX|MIN|SUM)\s*\(\s*([^)]+)\s*\)$/i);
+
+          if (aggMatch) {
+            const fn = aggMatch[1].toUpperCase();
+            let rawArg = aggMatch[2].trim();
+            const hasDistinct = /^DISTINCT\s+/i.test(rawArg);
+            if (hasDistinct) {
+              rawArg = rawArg.replace(/^DISTINCT\s+/i, '').trim();
+            }
+
+            if (fn === 'COUNT') {
+              if (rawArg === '*') {
+                rowObj[colName] = groupRows.length;
+              } else {
+                const nonEmptyVals = groupRows
+                  .map(r => resolveField(r, rawArg))
+                  .filter(v => v !== '' && v !== null && v !== undefined);
+                rowObj[colName] = hasDistinct
+                  ? new Set(nonEmptyVals.map(v => String(v))).size
+                  : nonEmptyVals.length;
+              }
+            } else {
+              let nums = groupRows
+                .map(r => resolveField(r, rawArg))
+                .filter(v => v !== '' && v !== null && v !== undefined)
+                .map(v => Number(v))
+                .filter(n => !isNaN(n));
+              if (hasDistinct) {
+                nums = [...new Set(nums)];
+              }
+              if (fn === 'AVG') rowObj[colName] = nums.length ? Number((nums.reduce((a, b) => a + b, 0) / nums.length).toFixed(2)) : 0;
+              else if (fn === 'SUM') rowObj[colName] = Number(nums.reduce((a, b) => a + b, 0).toFixed(2));
+              else if (fn === 'MAX') rowObj[colName] = nums.length ? Math.max(...nums) : 0;
+              else if (fn === 'MIN') rowObj[colName] = nums.length ? Math.min(...nums) : 0;
+            }
+          } else {
+            rowObj[colName] = groupRows.length > 0 ? resolveField(groupRows[0], expr) : '';
+          }
+        });
+        outRows.push(rowObj);
+      });
+
+      if (orderByClause) {
+        const orderParts = orderByClause.trim().split(/\s+/);
+        const orderCol = orderParts[0];
+        const isDesc = (orderParts[1] || '').toUpperCase() === 'DESC';
+        outRows.sort((a, b) => {
+          const va = resolveField(a, orderCol);
+          const vb = resolveField(b, orderCol);
+          if (va < vb) return isDesc ? 1 : -1;
+          if (va > vb) return isDesc ? -1 : 1;
+          return 0;
+        });
+      }
+
+      return { columns: outColumns, rows: outRows };
+    }
+
+    function resolveField(row, fieldExpr) {
+      if (!row || !fieldExpr) return '';
+      const clean = fieldExpr.trim();
+      if (row[clean] !== undefined) return row[clean];
+      const upperKey = Object.keys(row).find(k => k.toUpperCase() === clean.toUpperCase());
+      if (upperKey !== undefined) return row[upperKey];
+      const shortName = clean.includes('.') ? clean.split('.')[1] : clean;
+      const shortKey = Object.keys(row).find(k => k.toUpperCase() === shortName.toUpperCase());
+      return shortKey !== undefined ? row[shortKey] : '';
+    }
+
+    function unwrapOuterParens(expr) {
+      let s = expr.trim();
+      while (s.startsWith('(') && s.endsWith(')')) {
+        let depth = 0;
+        let quote = null;
+        let enclosesAll = true;
+        for (let i = 0; i < s.length; i++) {
+          const ch = s[i];
+          if (quote) {
+            if (ch === quote && s[i - 1] !== '\\') quote = null;
+            continue;
+          }
+          if (ch === "'" || ch === '"') { quote = ch; continue; }
+          if (ch === '(') depth++;
+          else if (ch === ')') {
+            depth--;
+            if (depth === 0 && i < s.length - 1) {
+              enclosesAll = false;
+              break;
+            }
+          }
+        }
+        if (!enclosesAll || depth !== 0) break;
+        s = s.slice(1, -1).trim();
+      }
+      return s;
+    }
+
+    function splitWhereTopLevel(expr, keyword) {
+      const parts = [];
+      let depth = 0;
+      let quote = null;
+      let start = 0;
+      let skipNextAndForBetween = false;
+      const upper = expr.toUpperCase();
+      const kwLen = keyword.length;
+
+      for (let i = 0; i < expr.length; i++) {
+        const ch = expr[i];
+        if (quote) {
+          if (ch === quote && expr[i - 1] !== '\\') quote = null;
+          continue;
+        }
+        if (ch === "'" || ch === '"') { quote = ch; continue; }
+        if (ch === '(') { depth++; continue; }
+        if (ch === ')') { depth = Math.max(0, depth - 1); continue; }
+        if (depth !== 0) continue;
+
+        if (keyword === 'AND') {
+          if (upper.slice(i, i + 7) === 'BETWEEN' && (i === 0 || /\s/.test(expr[i - 1])) && /\s/.test(expr[i + 7] || '')) {
+            skipNextAndForBetween = true;
+          }
+        }
+
+        if (
+          upper.slice(i, i + kwLen) === keyword &&
+          (i === 0 || /\s|\)/.test(expr[i - 1])) &&
+          /\s|\(/.test(expr[i + kwLen] || '')
+        ) {
+          if (keyword === 'AND' && skipNextAndForBetween) {
+            skipNextAndForBetween = false;
+            continue;
+          }
+          parts.push(expr.slice(start, i).trim());
+          start = i + kwLen;
+          i += kwLen - 1;
+        }
+      }
+      parts.push(expr.slice(start).trim());
+      return parts.filter(Boolean);
+    }
+
+    function evaluateWhereRow(row, whereClause) {
+      const clause = unwrapOuterParens(whereClause);
+      const orBranches = splitWhereTopLevel(clause, 'OR');
+      if (orBranches.length > 1) {
+        return orBranches.some(branch => evaluateWhereRow(row, branch));
+      }
+
+      const andConditions = splitWhereTopLevel(clause, 'AND');
+      if (andConditions.length > 1) {
+        return andConditions.every(cond => evaluateWhereRow(row, cond));
+      }
+
+      const trimmed = unwrapOuterParens(clause);
+      if (trimmed !== clause) {
+        return evaluateWhereRow(row, trimmed);
+      }
+
+      const nullMatch = trimmed.match(/^([a-zA-Z0-9_.]+)\s+IS\s+(NOT\s+)?NULL$/i);
+      if (nullMatch) {
+        const val = resolveField(row, nullMatch[1]);
+        const isNull = val === '' || val === null || val === undefined;
+        return nullMatch[2] ? !isNull : isNull;
+      }
+
+      const betweenMatch = trimmed.match(/^([a-zA-Z0-9_.]+)\s+(NOT\s+)?BETWEEN\s+([^\s]+)\s+AND\s+([^\s]+)$/i);
+      if (betweenMatch) {
+        const leftVal = resolveField(row, betweenMatch[1]);
+        const minRaw = betweenMatch[3].replace(/^['"]|['"]$/g, '');
+        const maxRaw = betweenMatch[4].replace(/^['"]|['"]$/g, '');
+        const numL = Number(leftVal);
+        const numMin = Number(minRaw);
+        const numMax = Number(maxRaw);
+        const inRange = (!isNaN(numL) && !isNaN(numMin) && !isNaN(numMax) && leftVal !== '')
+          ? (numL >= numMin && numL <= numMax)
+          : (String(leftVal) >= minRaw && String(leftVal) <= maxRaw);
+        return betweenMatch[2] ? !inRange : inRange;
+      }
+
+      const inMatch = trimmed.match(/^([a-zA-Z0-9_.]+)\s+(NOT\s+)?IN\s*\(([^)]+)\)$/i);
+      if (inMatch) {
+        const leftVal = resolveField(row, inMatch[1]);
+        const items = inMatch[3].split(',').map(s => s.trim().replace(/^['"]|['"]$/g, '').toLowerCase());
+        const matched = items.includes(String(leftVal).toLowerCase());
+        return inMatch[2] ? !matched : matched;
+      }
+
+      const m = trimmed.match(/^([a-zA-Z0-9_.]+)\s*(>=|<=|<>|!=|=|>|<|LIKE)\s*(.+)$/i);
+      if (!m) {
+        throw new Error(`Điều kiện WHERE chưa được bộ SQL nội bộ hỗ trợ: "${trimmed}"`);
+      }
+      const leftVal = resolveField(row, m[1]);
+      const op = m[2].toUpperCase();
+      const rawRight = m[3].trim().replace(/^['"]|['"]$/g, '');
+
+      const numLeft = Number(leftVal);
+      const numRight = Number(rawRight);
+      const isNum = !isNaN(numLeft) && !isNaN(numRight) && rawRight !== '' && leftVal !== '';
+
+      if (op === '=') return isNum ? numLeft === numRight : String(leftVal).toLowerCase() === rawRight.toLowerCase();
+      if (op === '!=' || op === '<>') return isNum ? numLeft !== numRight : String(leftVal).toLowerCase() !== rawRight.toLowerCase();
+      if (op === '>') return numLeft > numRight;
+      if (op === '<') return numLeft < numRight;
+      if (op === '>=') return numLeft >= numRight;
+      if (op === '<=') return numLeft <= numRight;
+      if (op === 'LIKE') {
+        const pattern = rawRight.replace(/%/g, '.*');
+        return new RegExp(`^${pattern}$`, 'i').test(String(leftVal));
+      }
+      return false;
+    }
+
+    function matchColumnCase(table, colInput) {
+      const cols = TABLE_SCHEMAS[table] || [];
+      return cols.find(c => c.toUpperCase() === colInput.toUpperCase()) || colInput;
+    }
+
+    /* ==========================================================================
+       5. HIỂN THỊ BẢNG KẾT QUẢ TRUY VẤN & CẬP NHẬT GIAO DIỆN
+       ========================================================================== */
+    function updateFeedbackBanner(status, title, explanation, engineLabel) {
+      const banner = document.getElementById('exec-feedback-banner');
+      if (!banner) return;
+      banner.className = `execution-banner ${status === 'error' ? 'is-error' : 'is-success'}`;
+      document.getElementById('exec-status-title').textContent = title;
+      document.getElementById('exec-explain-text').textContent = explanation;
+      document.getElementById('exec-engine-tag').textContent = engineLabel || '';
+    }
+
+    function renderCustomQueryResult(columns, rows) {
+      const section = document.getElementById('query-result-section');
+      const countLabel = document.getElementById('query-row-count');
+      const container = document.getElementById('query-result-table');
+
+      section.classList.add('is-visible');
+      countLabel.textContent = `${rows.length} bản ghi`;
+
+      if (!columns || columns.length === 0) {
+        container.innerHTML = `<div class="empty-notice">Không có cột dữ liệu trả về.</div>`;
+        return;
+      }
+
+      let html = `<table class="data-table"><thead><tr>`;
+      columns.forEach(col => { html += `<th>${escapeHtml(col)}</th>`; });
+      html += `</tr></thead><tbody>`;
+
+      if (rows.length === 0) {
+        html += `<tr><td colspan="${columns.length}" class="empty-notice">Truy vấn hợp lệ nhưng không có dòng nào thỏa mãn điều kiện lọc (0 bản ghi).</td></tr>`;
+      } else {
+        rows.forEach(r => {
+          html += `<tr>`;
+          columns.forEach(c => {
+            const val = r[c] !== undefined ? r[c] : resolveField(r, c);
+            html += `<td>${val !== undefined && val !== null ? escapeHtml(val) : ''}</td>`;
+          });
+          html += `</tr>`;
+        });
+      }
+
+      html += `</tbody></table>`;
+      container.innerHTML = html;
+    }
+
+    function hideQueryResultGrid() {
+      document.getElementById('query-result-section').classList.remove('is-visible');
+    }
+
+    function loadSampleQuery(sampleId) {
+      if (simState.data.HOCSINH.length === 0) {
+        initQuickDatabase(true);
+      }
+      const sql = SAMPLE_QUERIES[sampleId];
+      if (sql) {
+        document.getElementById('editor-file-name').textContent = `custom_query_0${sampleId}.sql`;
+        setEditorValue(sql);
+        executeEditorSql();
+      }
+    }
+
+    function initQuickDatabase(silent = false) {
+      ensureSeedDataReady();
+      [1, 2, 3, 4, 5, 6, 7, 8, 9, 10].forEach(id => simState.completedSteps.add(id));
+      buildStepList();
+      updateSchemaVisuals();
+      renderLiveDataTable();
+      simulateDiagramActivity('CREATE TABLE; ADD FOREIGN KEY; INSERT INTO LOP HOCSINH MONHOC KETQUA');
+      if (!silent) {
+        updateFeedbackBanner(
+          'success',
+          'Đã nạp sẵn 4 bảng (HOCSINH, LOP, MONHOC, KETQUA) và dữ liệu mẫu',
+          'Bây giờ bạn có thể nhập bất kỳ câu lệnh SELECT, INSERT, UPDATE, DELETE nào vào khung soạn thảo hoặc dùng thanh Yêu cầu tiếng Việt để thử nghiệm.',
+          'Quick Setup'
+        );
+        logToConsole('Đã khởi tạo nhanh 4 bảng CSDL QLHS cùng dữ liệu mẫu.', 'ok');
+      }
+    }
+
+    function initApp() {
+      syncSavedModelsToSelect();
+      updateApiHeaderBadge();
+      buildStepList();
+      loadStep(0);
+      updateSchemaVisuals();
+      renderLiveDataTable();
+      setTimeout(drawErDiagramConnections, 60);
+      window.addEventListener('resize', () => requestAnimationFrame(drawErDiagramConnections));
+      discoverAndVerifyBestFreeModels();
+      logToConsole("Hệ QTCSDL đã sẵn sàng. Bạn có thể chạy từng bước hoặc nhập câu lệnh SQL bất kỳ.", "info");
+    }
+
+    function toggleTheme() {
+      const root = document.documentElement;
+      const current = root.getAttribute('data-theme');
+      const next = current === 'light' ? 'dark' : 'light';
+      root.setAttribute('data-theme', next);
+      document.getElementById('theme-btn-text').textContent = next === 'light' ? 'Giao diện Tối' : 'Giao diện Sáng';
+      requestAnimationFrame(drawErDiagramConnections);
+    }
+
+    function buildStepList() {
+      const nav = document.getElementById('step-nav-list');
+      nav.innerHTML = '';
+
+      const allDdlDone = [1, 2, 3, 4, 5, 6].every(id => simState.completedSteps.has(id));
+
+      LESSON_STEPS.forEach((step, idx) => {
+        const isDone = simState.completedSteps.has(step.id);
+        const isActive = idx === simState.stepIndex;
+        const isDimmed = step.id > 6 && !allDdlDone && !isDone;
+
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = `step-item-btn ${isDone ? 'is-completed' : ''} ${isDimmed ? 'is-locked-dim' : ''}`;
+        if (isDimmed) {
+          btn.disabled = true;
+        } else {
+          if (isActive) btn.setAttribute('aria-current', 'step');
+          btn.onclick = () => loadStep(idx);
+        }
+
+        let tagClass = 'badge-ddl';
+        if (step.tag === 'DML') tagClass = 'badge-dml';
+        if (step.tag === 'DCL') tagClass = 'badge-dcl';
+
+        btn.innerHTML = `
+          <div class="step-number" aria-hidden="true">${isDone ? '✓' : step.id}</div>
+          <div class="step-item-text">
+            <div class="step-item-head">
+              <span class="step-item-title">${step.title}</span>
+              <span class="step-tag-pill ${tagClass}">${step.tag}</span>
+            </div>
+            <div class="step-item-summary">${step.summary}</div>
+          </div>
+        `;
+        nav.appendChild(btn);
+      });
+
+      const count = simState.completedSteps.size;
+      document.getElementById('progress-text').textContent = `${count} / ${LESSON_STEPS.length} hoàn thành`;
+      document.getElementById('progress-fill').style.width = `${(count / LESSON_STEPS.length) * 100}%`;
+    }
+
+    function loadStep(idx) {
+      simState.stepIndex = idx;
+      const s = LESSON_STEPS[idx];
+
+      document.getElementById('step-title').textContent = `Bước ${s.id}: ${s.title}`;
+      const tagEl = document.getElementById('step-tag');
+      tagEl.textContent = s.tag;
+      if (s.tag === 'DDL') { tagEl.style.background = '#e0f2fe'; tagEl.style.color = '#0369a1'; }
+      if (s.tag === 'DML') { tagEl.style.background = '#dcfce7'; tagEl.style.color = '#15803d'; }
+      if (s.tag === 'DCL') { tagEl.style.background = '#fef3c7'; tagEl.style.color = '#b45309'; }
+
+      const descEl = document.getElementById('step-desc');
+      if (descEl) descEl.textContent = s.desc;
+      document.getElementById('editor-file-name').textContent = s.file;
+      setEditorValue(s.sql);
+
+      const syntaxContainer = document.getElementById('step-syntax-list');
+      if (syntaxContainer) {
+        const hasSubSql = s.syntax.some(item => Boolean(item.sql));
+        let pillsHtml = s.syntax.map((item, subIdx) => {
+          if (item.sql) {
+            return `<button type="button" class="syntax-item is-action" onclick="runSubStepSql(${idx}, ${subIdx})" title="Bấm để nạp và chạy riêng lệnh này"><code>${item.code}</code><span>(${item.text})</span></button>`;
+          }
+          return `<span class="syntax-item"><code>${item.code}</code><span>${item.text}</span></span>`;
+        }).join('');
+
+        if (hasSubSql) {
+          pillsHtml += `<button type="button" class="syntax-item is-action" onclick="setEditorValue(LESSON_STEPS[${idx}].sql)" title="Hiển thị đầy đủ các lệnh của bước này"><code>↻ Hiện tất cả lệnh</code></button>`;
+        }
+        syntaxContainer.innerHTML = pillsHtml;
+      }
+
+      buildStepList();
+      highlightActiveSchemaTable(s.id);
+    }
+
+    async function runSubStepSql(stepIdx, subIdx) {
+      const step = LESSON_STEPS[stepIdx];
+      const subItem = step?.syntax?.[subIdx];
+      if (!subItem || !subItem.sql) return;
+
+      setEditorValue(subItem.sql);
+      await executeEditorSql();
+    }
+
+    function highlightActiveSchemaTable(stepId) {
+      ['HOCSINH', 'LOP', 'MONHOC', 'KETQUA'].forEach(t => {
+        document.getElementById(`card-${t}`).classList.remove('is-highlighted');
+      });
+
+      if (stepId === 2 || stepId === 7) document.getElementById('card-LOP').classList.add('is-highlighted');
+      if (stepId === 3 || stepId === 8) document.getElementById('card-HOCSINH').classList.add('is-highlighted');
+      if (stepId === 4 || stepId === 9) document.getElementById('card-MONHOC').classList.add('is-highlighted');
+      if (stepId === 5 || stepId === 10) document.getElementById('card-KETQUA').classList.add('is-highlighted');
+      if (stepId === 6) {
+        ['HOCSINH', 'LOP', 'MONHOC', 'KETQUA'].forEach(t => {
+          document.getElementById(`card-${t}`).classList.add('is-highlighted');
+        });
+      }
+      requestAnimationFrame(drawErDiagramConnections);
+    }
+
+    function updateSchemaVisuals() {
+      const indicator = document.getElementById('db-indicator');
+      const dbLabel = document.getElementById('db-status-label');
+
+      if (simState.isDbOnline) {
+        indicator.classList.add('online');
+        dbLabel.textContent = 'CSDL: QLHS (Đang hoạt động)';
+      } else {
+        indicator.classList.remove('online');
+        dbLabel.textContent = 'CSDL: Chưa khởi tạo';
+      }
+
+      document.getElementById('dcl-permission-label').textContent = simState.dclText;
+
+      ['HOCSINH', 'LOP', 'MONHOC', 'KETQUA'].forEach(table => {
+        const card = document.getElementById(`card-${table}`);
+        const stateEl = document.getElementById(`state-${table}`);
+        const rowLen = simState.data[table].length;
+
+        if (simState.tables[table]) {
+          card.classList.add('is-created');
+          stateEl.textContent = rowLen > 0 ? `✓ ${rowLen} dòng` : 'Đã tạo ✓';
+        } else {
+          card.classList.remove('is-created');
+          stateEl.textContent = 'Chưa tạo';
+        }
+      });
+
+      setPK('pk-hs-stt', 'badge-pk-hs', simState.pks.HOCSINH);
+      setPK('pk-lop-malop', 'badge-pk-lop', simState.pks.LOP);
+      setPK('pk-mh-mamh', 'badge-pk-mh', simState.pks.MONHOC);
+      setPK('pk-kq-stt', 'badge-pk-kq1', simState.pks.KETQUA);
+      setPK('pk-kq-mamh', 'badge-pk-kq2', simState.pks.KETQUA);
+
+      document.getElementById('badge-fk-hs-lop').classList.toggle('visible', Boolean(simState.fks['rel-hs-lop']));
+      document.getElementById('badge-fk-kq-hs').classList.toggle('visible', Boolean(simState.fks['rel-kq-hs']));
+      document.getElementById('badge-fk-kq-mh').classList.toggle('visible', Boolean(simState.fks['rel-kq-mh']));
+
+      requestAnimationFrame(drawErDiagramConnections);
+    }
+
+    function setPK(colId, badgeId, isPk) {
+      document.getElementById(colId).classList.toggle('is-pk', isPk);
+      document.getElementById(badgeId).classList.toggle('visible', isPk);
+    }
+
+    /* ==========================================================================
+       6. BỘ VẼ DIAGRAM QUAN HỆ CSDL (ER DIAGRAM SVG ENGINE) & MÔ PHỎNG ĐỘNG
+       ========================================================================== */
+    let activeFlowLines = new Set();
+    let focusedRelationId = null;
+
+    function getRelativeRect(elId, container) {
+      const el = document.getElementById(elId);
+      if (!el || !container) return null;
+      const r = el.getBoundingClientRect();
+      const c = container.getBoundingClientRect();
+      return {
+        left: r.left - c.left,
+        right: r.right - c.left,
+        top: r.top - c.top,
+        bottom: r.bottom - c.top,
+        midY: (r.top - c.top) + r.height / 2
+      };
+    }
+
+    function drawErDiagramConnections() {
+      const canvas = document.getElementById('er-diagram-canvas');
+      const svg = document.getElementById('er-svg-overlay');
+      if (!canvas || !svg) return;
+
+      const rHsStt = getRelativeRect('row-HOCSINH-Stt', canvas);
+      const rHsLop = getRelativeRect('row-HOCSINH-Lop', canvas);
+      const rLopMalop = getRelativeRect('row-LOP-Malop', canvas);
+      const rKqStt = getRelativeRect('row-KETQUA-Stt', canvas);
+      const rKqMamh = getRelativeRect('row-KETQUA-Mamh', canvas);
+      const rMhMamh = getRelativeRect('row-MONHOC-Mamh', canvas);
+
+      if (!rHsStt || !rHsLop || !rLopMalop || !rKqStt || !rKqMamh || !rMhMamh) return;
+
+      const kqHsX1 = rKqStt.left;
+      const kqHsY1 = rKqStt.midY;
+      const kqHsX2 = rHsStt.right;
+      const kqHsY2 = rHsStt.midY;
+      const kqHsMidX = (kqHsX1 + kqHsX2) / 2;
+      const pathKqHs = `M ${kqHsX1} ${kqHsY1} C ${kqHsMidX} ${kqHsY1}, ${kqHsMidX} ${kqHsY2}, ${kqHsX2} ${kqHsY2}`;
+
+      const hsLopX1 = rHsLop.right;
+      const hsLopY1 = rHsLop.midY;
+      const hsLopX2 = rLopMalop.right;
+      const hsLopY2 = rLopMalop.midY;
+      const laneLeftX = Math.max(hsLopX1, hsLopX2) + 15;
+      const pathHsLop = `M ${hsLopX1} ${hsLopY1} L ${laneLeftX} ${hsLopY1} L ${laneLeftX} ${hsLopY2} L ${hsLopX2} ${hsLopY2}`;
+
+      const kqMhX1 = rKqMamh.left;
+      const kqMhY1 = rKqMamh.midY;
+      const kqMhX2 = rMhMamh.left;
+      const kqMhY2 = rMhMamh.midY;
+      const laneRightX = Math.min(kqMhX1, kqMhX2) - 15;
+      const pathKqMh = `M ${kqMhX1} ${kqMhY1} L ${laneRightX} ${kqMhY1} L ${laneRightX} ${kqMhY2} L ${kqMhX2} ${kqMhY2}`;
+
+      const relations = [
+        {
+          id: 'rel-hs-lop',
+          fromTable: 'HOCSINH',
+          toTable: 'LOP',
+          path: pathHsLop,
+          color: '#2563eb',
+          x1: hsLopX1, y1: hsLopY1,
+          x2: hsLopX2, y2: hsLopY2,
+          nOffset: { dx: 6, dy: -4 },
+          oneOffset: { dx: 6, dy: -4 }
+        },
+        {
+          id: 'rel-kq-hs',
+          fromTable: 'KETQUA',
+          toTable: 'HOCSINH',
+          path: pathKqHs,
+          color: '#9333ea',
+          x1: kqHsX1, y1: kqHsY1,
+          x2: kqHsX2, y2: kqHsY2,
+          nOffset: { dx: -11, dy: -5 },
+          oneOffset: { dx: 6, dy: -5 }
+        },
+        {
+          id: 'rel-kq-mh',
+          fromTable: 'KETQUA',
+          toTable: 'MONHOC',
+          path: pathKqMh,
+          color: '#0d9488',
+          x1: kqMhX1, y1: kqMhY1,
+          x2: kqMhX2, y2: kqMhY2,
+          nOffset: { dx: -11, dy: -4 },
+          oneOffset: { dx: -11, dy: -4 }
+        }
+      ];
+
+      let svgContent = '';
+      relations.forEach(rel => {
+        const bothTablesCreated = simState.tables[rel.fromTable] && simState.tables[rel.toTable];
+        const isLinked = bothTablesCreated && Boolean(simState.fks[rel.id]);
+        const isFocused = bothTablesCreated && focusedRelationId === rel.id;
+        const isFlowing = isLinked;
+        const isDrawing = isLinked && simState.newlyDrawnFk === rel.id;
+
+        if (!bothTablesCreated) return;
+
+        svgContent += `
+          <path d="${rel.path}" class="er-path-bg" stroke="${rel.color}"></path>
+          <path d="${rel.path}" class="er-path-active ${isLinked ? 'is-linked' : ''} ${isFocused ? 'is-focused' : ''} ${isDrawing ? 'is-drawing' : ''}" stroke="${rel.color}"></path>
+          <path d="${rel.path}" class="er-path-flow ${isFlowing ? 'is-flowing' : ''}"></path>
+        `;
+
+        if (isLinked) {
+          svgContent += `
+            <circle cx="${rel.x1}" cy="${rel.y1}" r="3.5" fill="${rel.color}"></circle>
+            <circle cx="${rel.x2}" cy="${rel.y2}" r="3.5" fill="${rel.color}"></circle>
+            <text x="${rel.x1 + rel.nOffset.dx}" y="${rel.y1 + rel.nOffset.dy}" fill="${rel.color}" class="er-cardinality-badge">n</text>
+            <text x="${rel.x2 + rel.oneOffset.dx}" y="${rel.y2 + rel.oneOffset.dy}" fill="${rel.color}" class="er-cardinality-badge">1</text>
+          `;
+        }
+      });
+
+      svg.innerHTML = svgContent;
+    }
+
+    function simulateDiagramActivity(sqlText) {
+      const upper = (sqlText || '').toUpperCase();
+      const simTextEl = document.getElementById('diagram-sim-text');
+      const simDot = document.getElementById('sim-pulse-dot');
+
+      activeFlowLines.clear();
+      ['HOCSINH', 'LOP', 'MONHOC', 'KETQUA'].forEach(t => {
+        const c = document.getElementById(`card-${t}`);
+        if (c) c.classList.remove('is-pulsing');
+      });
+
+      if (upper.includes('FOREIGN KEY')) {
+        activeFlowLines.add('rel-hs-lop');
+        activeFlowLines.add('rel-kq-hs');
+        activeFlowLines.add('rel-kq-mh');
+        simTextEl.textContent = 'Diagram: Đã kết nối 3 dây Khóa Ngoài (n ── 1) giữa 4 bảng.';
+        simDot.style.backgroundColor = '#9333ea';
+      } else if (upper.includes('SELECT')) {
+        if (upper.includes('HOCSINH') && upper.includes('KETQUA')) activeFlowLines.add('rel-kq-hs');
+        if (upper.includes('MONHOC') && upper.includes('KETQUA')) activeFlowLines.add('rel-kq-mh');
+        if (upper.includes('HOCSINH') && upper.includes('LOP')) activeFlowLines.add('rel-hs-lop');
+
+        ['HOCSINH', 'LOP', 'MONHOC', 'KETQUA'].forEach(t => {
+          const card = document.getElementById(`card-${t}`);
+          if (card) card.classList.toggle('is-highlighted', upper.includes(t));
+        });
+
+        simTextEl.textContent = activeFlowLines.size > 0
+          ? 'Diagram: Đang truyền dữ liệu INNER JOIN qua dây liên kết PK ── FK...'
+          : 'Diagram: Đang trích xuất dữ liệu SELECT từ bảng trên sơ đồ.';
+        simDot.style.backgroundColor = '#2563eb';
+      } else if (upper.includes('INSERT') || upper.includes('UPDATE') || upper.includes('DELETE')) {
+        const touched = [];
+        ['HOCSINH', 'LOP', 'MONHOC', 'KETQUA'].forEach(t => {
+          if (upper.includes(t)) {
+            touched.push(t);
+            const card = document.getElementById(`card-${t}`);
+            if (card) {
+              void card.offsetWidth;
+              card.classList.add('is-pulsing');
+            }
+          }
+        });
+        simTextEl.textContent = `Diagram: Cập nhật bản ghi trực tiếp vào bảng ${touched.join(', ')}.`;
+        simDot.style.backgroundColor = '#16a34a';
+      } else if (upper.includes('CREATE TABLE') || upper.includes('PRIMARY KEY')) {
+        const touched = [];
+        ['HOCSINH', 'LOP', 'MONHOC', 'KETQUA'].forEach(t => {
+          if (upper.includes(t)) {
+            touched.push(t);
+            const card = document.getElementById(`card-${t}`);
+            if (card) {
+              void card.offsetWidth;
+              card.classList.add('is-pulsing');
+            }
+          }
+        });
+        simTextEl.textContent = `Diagram: Khởi tạo cấu trúc và Khóa Chính (PK) cho bảng ${touched.join(', ')}.`;
+        simDot.style.backgroundColor = '#0284c7';
+      } else if (upper.includes('CREATE DATABASE')) {
+        simTextEl.textContent = 'Diagram: Đã khởi tạo không gian Cơ sở dữ liệu QLHS.';
+        simDot.style.backgroundColor = '#16a34a';
+      } else if (upper.includes('GRANT') || upper.includes('REVOKE')) {
+        simTextEl.textContent = `Diagram: Đã áp dụng chính sách phân quyền DCL (${simState.dclText}).`;
+        simDot.style.backgroundColor = '#d97706';
+      }
+
+      drawErDiagramConnections();
+    }
+
+    function focusRelationLine(relId) {
+      focusedRelationId = relId;
+      clearFieldHighlights();
+
+      if (relId === 'rel-hs-lop') {
+        toggleFieldHighlight('row-HOCSINH-Lop', true);
+        toggleFieldHighlight('row-LOP-Malop', true);
+      } else if (relId === 'rel-kq-hs') {
+        toggleFieldHighlight('row-KETQUA-Stt', true);
+        toggleFieldHighlight('row-HOCSINH-Stt', true);
+      } else if (relId === 'rel-kq-mh') {
+        toggleFieldHighlight('row-KETQUA-Mamh', true);
+        toggleFieldHighlight('row-MONHOC-Mamh', true);
+      }
+      drawErDiagramConnections();
+    }
+
+    function highlightTableRelations(tableName) {
+      clearFieldHighlights();
+      if (tableName === 'LOP') {
+        focusedRelationId = 'rel-hs-lop';
+        toggleFieldHighlight('row-HOCSINH-Lop', true);
+        toggleFieldHighlight('row-LOP-Malop', true);
+      } else if (tableName === 'MONHOC') {
+        focusedRelationId = 'rel-kq-mh';
+        toggleFieldHighlight('row-KETQUA-Mamh', true);
+        toggleFieldHighlight('row-MONHOC-Mamh', true);
+      } else if (tableName === 'HOCSINH') {
+        toggleFieldHighlight('row-HOCSINH-Stt', true);
+        toggleFieldHighlight('row-HOCSINH-Lop', true);
+      } else if (tableName === 'KETQUA') {
+        toggleFieldHighlight('row-KETQUA-Stt', true);
+        toggleFieldHighlight('row-KETQUA-Mamh', true);
+      }
+      drawErDiagramConnections();
+    }
+
+    function clearRelationHighlight() {
+      focusedRelationId = null;
+      clearFieldHighlights();
+      drawErDiagramConnections();
+    }
+
+    function toggleFieldHighlight(rowId, state) {
+      const el = document.getElementById(rowId);
+      if (el) el.classList.toggle('is-linked-field', state);
+    }
+
+    function clearFieldHighlights() {
+      ['row-HOCSINH-Stt', 'row-HOCSINH-Lop', 'row-LOP-Malop', 'row-KETQUA-Stt', 'row-KETQUA-Mamh', 'row-MONHOC-Mamh'].forEach(id => {
+        toggleFieldHighlight(id, false);
+      });
+    }
+
+    function selectSchemaTableCard(tableName) {
+      if (simState.data[tableName] && simState.data[tableName].length > 0) {
+        simState.activeTab = tableName;
+        renderLiveDataTable();
+      }
+    }
+
+    function switchDataTab(tableName) {
+      simState.activeTab = tableName;
+      renderLiveDataTable();
+    }
+
+    function renderLiveDataTable() {
+      const panel = document.getElementById('schema-results-panel');
+      const tabsEl = document.getElementById('schema-result-tabs');
+      const container = document.getElementById('live-data-container');
+      const badgeEl = document.getElementById('schema-result-badge');
+      if (!panel || !tabsEl || !container) return;
+
+      const tablesWithData = ['LOP', 'HOCSINH', 'MONHOC', 'KETQUA'].filter(
+        t => simState.data[t] && simState.data[t].length > 0
+      );
+
+      if (tablesWithData.length === 0) {
+        panel.classList.remove('is-visible');
+        return;
+      }
+
+      panel.classList.add('is-visible');
+      if (!tablesWithData.includes(simState.activeTab)) {
+        simState.activeTab = tablesWithData[tablesWithData.length - 1];
+      }
+
+      const activeTable = simState.activeTab;
+      const cols = TABLE_SCHEMAS[activeTable];
+      const rows = simState.data[activeTable];
+
+      if (badgeEl) {
+        badgeEl.textContent = `${activeTable} • ${rows.length} dòng`;
+      }
+
+      tabsEl.innerHTML = tablesWithData.map(t => `
+        <button
+          type="button"
+          role="tab"
+          class="tab-btn"
+          aria-selected="${t === activeTable ? 'true' : 'false'}"
+          onclick="switchDataTab('${t}')"
+        >${t} (${simState.data[t].length})</button>
+      `).join('');
+
+      let html = `<table class="data-table"><thead><tr>`;
+      cols.forEach(c => { html += `<th>${c}</th>`; });
+      html += `</tr></thead><tbody>`;
+
+      rows.forEach((r, rowIndex) => {
+        html += `<tr class="row-inserted">`;
+        cols.forEach(c => {
+          const val = r[c] !== undefined ? r[c] : '';
+          const isUpdated = simState.updatedCells && simState.updatedCells.has(`${activeTable}:${rowIndex}:${c}`);
+          if (isUpdated) {
+            const isNum = typeof val === 'number' || (!isNaN(Number(val)) && val !== '');
+            const color = isNum ? '#fb923c' : '#4ade80';
+            html += `<td style="color:${color}; font-weight:700;">${escapeHtml(val)}</td>`;
+          } else {
+            html += `<td>${escapeHtml(val)}</td>`;
+          }
+        });
+        html += `</tr>`;
+      });
+
+      html += `</tbody></table>`;
+      container.innerHTML = html;
+    }
+
+    function goNextStep() {
+      if (simState.stepIndex < LESSON_STEPS.length - 1) {
+        loadStep(simState.stepIndex + 1);
+      }
+    }
+
+    function resetSimulation() {
+      simState = {
+        stepIndex: 0,
+        completedSteps: new Set(),
+        isDbOnline: false,
+        tables: { HOCSINH: false, LOP: false, MONHOC: false, KETQUA: false },
+        pks: { HOCSINH: false, LOP: false, MONHOC: false, KETQUA: false },
+        fks: { 'rel-hs-lop': false, 'rel-kq-hs': false, 'rel-kq-mh': false },
+        fksLinked: false,
+        newlyDrawnFk: null,
+        activeTab: 'HOCSINH',
+        dclText: 'Quyền: Mặc định',
+        updatedCells: new Set(),
+        data: { HOCSINH: [], LOP: [], MONHOC: [], KETQUA: [] }
+      };
+      activeFlowLines.clear();
+      focusedRelationId = null;
+      hideQueryResultGrid();
+      document.getElementById('diagram-sim-text').textContent = 'Chờ khởi tạo CSDL và các bảng trên Diagram...';
+      loadStep(0);
+      updateSchemaVisuals();
+      renderLiveDataTable();
+    }
+
+    function logToConsole(message, type = 'info') {
+      const box = document.getElementById('console-stream');
+      if (!box) return;
+      const time = new Date().toTimeString().split(' ')[0];
+      const div = document.createElement('div');
+      div.className = 'console-line';
+      div.innerHTML = `<span class="log-time">[${time}]</span><span class="log-${type}">${escapeHtml(message)}</span>`;
+      box.prepend(div);
+    }
+
+    window.addEventListener('DOMContentLoaded', initApp);
+  </script>
+</body>
+</html>

@@ -1,0 +1,4 @@
+Tìm các học sinh có điểm môn "Tin học"
+số lượng các học sinh có điểm
+tính số lượng học sinh đã thi
+số lượng môn đã thi

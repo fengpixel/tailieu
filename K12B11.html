@@ -70,7 +70,7 @@
         }
     </style>
 </head>
-<body class="p-4 md:p-8 max-w-6xl mx-auto">
+<body class="p-4 md:p-8 max-w-6xl mx-auto pb-12">
 
     <!-- Header -->
     <header class="text-center mb-8 bg-white p-6 rounded-3xl shadow-sm border border-slate-100">
@@ -251,11 +251,14 @@
                     </div>
                 </div>
 
-                <!-- Code Preview -->
-                <div class="bg-slate-800 text-green-400 font-mono text-sm p-3 rounded-xl mb-4 overflow-x-auto whitespace-pre">
-                    &lt;img src="<span id="codeSrc" class="text-green-300 font-bold">https://example.com/img/meo.jpg</span>"<br>
-                    &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;alt="<span id="codeAlt" class="text-yellow-300">Hình chú mèo dễ thương</span>"<br>
-                    &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;width="<span id="codeWidth" class="text-yellow-300">200</span>"<span id="codeHeightDisplay" class="hidden"><br>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;height="<span id="codeHeight" class="text-yellow-300">200</span>"</span>&gt;
+                <!-- Code Preview (Đã được căn giữa) -->
+                <div class="bg-slate-800 text-green-400 font-mono text-sm p-6 rounded-xl mb-4 overflow-x-auto flex justify-center items-center min-h-[160px]">
+                    <div class="whitespace-pre text-left leading-loose">
+&lt;img src="<span id="codeSrc" class="text-green-300 font-bold">https://example.com/img/meo.jpg</span>"
+     alt="<span id="codeAlt" class="text-yellow-300">Hình chú mèo dễ thương</span>"
+     width="<span id="codeWidth" class="text-yellow-300">200</span>"<span id="codeHeightDisplay" class="hidden">
+     height="<span id="codeHeight" class="text-yellow-300">200</span>"</span>&gt;
+                    </div>
                 </div>
 
                 <!-- Trình duyệt mô phỏng -->
@@ -328,8 +331,23 @@
                     </div>
                 </div>
 
-                <div class="bg-slate-50 p-3 rounded-xl border-l-4 border-yellow-400 text-sm">
+                <div class="bg-slate-50 p-3 rounded-xl border-l-4 border-yellow-400 text-sm mb-6">
                     <b>Lưu ý (autoplay):</b> Một số trình duyệt như Chrome sẽ KHÔNG cho phép video chạy tự động nếu thiếu thuộc tính <code>muted</code> (không phát tiếng).
+                </div>
+
+                <!-- Thêm nội dung Thẻ Source -->
+                <div class="bg-indigo-50 p-5 rounded-2xl border border-indigo-100">
+                    <h3 class="font-bold text-indigo-700 mb-2"><i class="fa-solid fa-code-branch mr-2"></i>Thẻ <code>&lt;source&gt;</code></h3>
+                    <p class="text-sm text-slate-600 mb-3">
+                        Đặt bên trong thẻ <code>&lt;video&gt;</code> hoặc <code>&lt;audio&gt;</code> để cung cấp nhiều nguồn tệp định dạng khác nhau giúp trình duyệt tự tìm định dạng phù hợp nhất.
+                    </p>
+                    <div class="bg-slate-800 text-slate-300 font-mono text-xs p-3 rounded-xl overflow-x-auto shadow-inner">
+                        <span class="text-pink-400">&lt;video</span> <span class="text-purple-400">width</span>=<span class="text-green-400">"320"</span> <span class="text-purple-400">height</span>=<span class="text-green-400">"240"</span> <span class="text-yellow-300">controls</span><span class="text-pink-400">&gt;</span><br>
+                        &nbsp;&nbsp;<span class="text-pink-400">&lt;source</span> <span class="text-purple-400">src</span>=<span class="text-green-400">"movie.mp4"</span> <span class="text-purple-400">type</span>=<span class="text-green-400">"video/mp4"</span><span class="text-pink-400">&gt;</span><br>
+                        &nbsp;&nbsp;<span class="text-pink-400">&lt;source</span> <span class="text-purple-400">src</span>=<span class="text-green-400">"movie.ogg"</span> <span class="text-purple-400">type</span>=<span class="text-green-400">"video/ogg"</span><span class="text-pink-400">&gt;</span><br>
+                        &nbsp;&nbsp;Trình duyệt của bạn không hỗ trợ HTML video<br>
+                        <span class="text-pink-400">&lt;/video&gt;</span>
+                    </div>
                 </div>
             </div>
 
@@ -361,15 +379,17 @@
                     </label>
                 </div>
 
-                <!-- Code sinh ra -->
-                <div class="bg-slate-800 text-pink-300 font-mono text-sm p-3 rounded-xl mb-4 overflow-x-auto">
-                    &lt;video src="<span class="text-white">big_buck_bunny.mp4</span>" width="<span class="text-yellow-300">100%</span>" 
-                    <span id="codeControls" class="text-yellow-300">controls</span>
-                    <span id="codeAutoplay" class="text-yellow-300 hidden">autoplay</span>
-                    <span id="codeMuted" class="text-yellow-300 hidden">muted</span>
-                    <span id="codeLoop" class="text-yellow-300 hidden">loop</span>
-                    <span id="codePoster" class="text-yellow-300 hidden">poster="<span class="text-white">anh_bia.jpg</span>"</span>&gt;<br>
-                    &lt;/video&gt;
+                <!-- Code sinh ra (Cũng được căn giữa đồng bộ) -->
+                <div class="bg-slate-800 text-pink-300 font-mono text-sm p-6 rounded-xl mb-4 overflow-x-auto flex justify-center items-center min-h-[160px]">
+                    <div class="whitespace-pre text-left leading-loose">
+&lt;video src="<span class="text-white">images/phimhoathinh.mp4</span>" width="<span class="text-yellow-300">100%</span>" 
+       <span id="codeControls" class="text-yellow-300">controls</span>
+       <span id="codeAutoplay" class="text-yellow-300 hidden">autoplay</span>
+       <span id="codeMuted" class="text-yellow-300 hidden">muted</span>
+       <span id="codeLoop" class="text-yellow-300 hidden">loop</span>
+       <span id="codePoster" class="text-yellow-300 hidden">poster="<span class="text-white">images/poster.webp</span>"</span>&gt;
+&lt;/video&gt;
+                    </div>
                 </div>
 
                 <!-- Trực quan hóa Player -->
@@ -486,7 +506,7 @@
                         </div>
                     </div>
                     
-                    <!-- Khung dưới: Hiển thị Code ngang (Mới chuyển xuống) -->
+                    <!-- Khung dưới: Hiển thị Code ngang -->
                     <div class="w-full border-t border-slate-300 bg-slate-800 p-4">
                         <div id="iframeCodeDisplay" class="text-sm font-mono text-slate-300 break-words transition-all duration-300">
                             <div class="flex items-center text-slate-400 mb-1 text-xs">
@@ -524,11 +544,6 @@
             </div>
         </div>
     </section>
-
-    <!-- FOOTER -->
-    <footer class="text-center mt-12 text-sm text-slate-400 pb-8">
-        <p>Sổ tay điện tử Tin học 11 - Bài 11. Thiết kế theo phong cách Studygram.</p>
-    </footer>
 
     <!-- JAVASCRIPT -->
     <script>
@@ -651,13 +666,13 @@
             document.getElementById('codePoster').className = hasPoster ? 'text-yellow-300' : 'hidden';
 
             // Tạo chuỗi HTML cho video mới
-            let videoHTML = `<video src="http://commondatastorage.googleapis.com/gtv-videos-bucket/sample/BigBuckBunny.mp4" width="100%" class="w-full h-full object-contain bg-black rounded-lg" `;
+            let videoHTML = `<video src="images/phimhoathinh.mp4" width="100%" class="w-full h-full object-contain bg-black rounded-lg" `;
             
             if (hasControls) videoHTML += `controls `;
             if (hasAutoplay) videoHTML += `autoplay `;
             if (hasMuted) videoHTML += `muted `;
             if (hasLoop) videoHTML += `loop `;
-            if (hasPoster) videoHTML += `poster="https://images.unsplash.com/photo-1611162617474-5b21e879e113?ixlib=rb-1.2.1&auto=format&fit=crop&w=800&q=80" `;
+            if (hasPoster) videoHTML += `poster="images/poster.webp" `;
             
             videoHTML += `>Trình duyệt của bạn không hỗ trợ thẻ video.</video>`;
 
