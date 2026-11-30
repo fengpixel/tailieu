@@ -388,78 +388,178 @@
             <!-- END OF NEW SECTION -->
         </section>
 
-        <!-- TAB 3: 3 CÁCH THIẾT LẬP -->
+        <!-- TAB 3: CÁCH SỬ DỤNG (3 CÁCH THIẾT LẬP CSS THEO NGUỒN BÀI 13) -->
         <section id="tab-phuongthuc" class="tab-content">
-            <h3 class="text-2xl font-bold mb-6 text-center"><i class="fa-solid fa-layer-group mr-2 text-purple-500"></i>3 Phương Thức Thiết Lập Định Dạng</h3>
-            
-            <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
-                <!-- External -->
-                <div class="bg-white p-6 rounded-2xl shadow-sm border-t-4 border-blue-500 cursor-pointer hover:-translate-y-2 transition-all relative group" onclick="showMethodDetail('external')">
-                    <div class="absolute top-2 right-2 text-blue-200 group-hover:text-blue-500 transition"><i class="fa-solid fa-arrow-pointer"></i></div>
-                    <div class="text-4xl text-blue-500 mb-4 text-center"><i class="fa-regular fa-file-code"></i></div>
-                    <h4 class="font-bold text-center text-lg mb-2">CSS Ngoài (External)</h4>
-                    <p class="text-sm text-gray-600 text-center">Viết trong tệp .css riêng. Kết nối bằng thẻ <code>&lt;link&gt;</code>.</p>
-                    <div class="mt-4 text-xs bg-blue-50 text-blue-700 p-2 rounded text-center">Tối ưu nhất cho nhiều trang web</div>
+            <div class="bg-white p-8 rounded-3xl shadow-sm border border-purple-100">
+                <div class="text-center max-w-3xl mx-auto mb-8">
+                    <h3 class="text-2xl font-bold text-gray-800 mb-3"><i class="fa-solid fa-layer-group mr-2 text-purple-500"></i>3 Cách Thiết Lập CSS Cho Trang Web</h3>
+                    <p class="text-gray-600 text-base leading-relaxed">
+                        Để áp dụng các mẫu định dạng CSS vào tài liệu HTML, ta có thể sử dụng một trong ba cách thiết lập sau. Hãy nhấp vào từng cách để tìm hiểu đặc điểm, cú pháp và ví dụ minh họa trực tiếp!
+                    </p>
                 </div>
 
-                <!-- Internal -->
-                <div class="bg-white p-6 rounded-2xl shadow-sm border-t-4 border-pink-500 cursor-pointer hover:-translate-y-2 transition-all relative group pulse-border" onclick="showMethodDetail('internal')">
-                     <div class="absolute top-2 right-2 text-pink-200 group-hover:text-pink-500 transition"><i class="fa-solid fa-arrow-pointer"></i></div>
-                    <div class="text-4xl text-pink-500 mb-4 text-center"><i class="fa-solid fa-file-invoice"></i></div>
-                    <h4 class="font-bold text-center text-lg mb-2">CSS Trong (Internal)</h4>
-                    <p class="text-sm text-gray-600 text-center">Viết trong cặp thẻ <code>&lt;style&gt;</code> ở phần <code>&lt;head&gt;</code> của tệp HTML.</p>
-                     <div class="mt-4 text-xs bg-pink-50 text-pink-700 p-2 rounded text-center">Áp dụng cho 1 trang HTML hiện tại</div>
+                <!-- 3 Thẻ lựa chọn phương thức -->
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                    <!-- 1. CSS Trong (Internal CSS) -->
+                    <div id="card-method-internal" class="method-card bg-white p-6 rounded-2xl shadow-sm border-2 border-pink-100 border-t-4 border-t-pink-500 cursor-pointer hover:-translate-y-1.5 transition-all relative group pulse-border" onclick="showMethodDetail('internal')">
+                        <div class="flex items-center justify-between mb-3">
+                            <span class="bg-pink-100 text-pink-700 text-xs font-bold px-3 py-1 rounded-full">Cách 1</span>
+                            <i class="fa-solid fa-file-invoice text-2xl text-pink-500"></i>
+                        </div>
+                        <h4 class="font-bold text-gray-800 text-lg mb-2">CSS trong (Internal CSS)</h4>
+                        <p class="text-sm text-gray-600 leading-relaxed mb-4">
+                            Đặt toàn bộ các mẫu định dạng CSS bên trong cặp thẻ <code class="bg-pink-50 text-pink-600 px-1.5 py-0.5 rounded font-semibold">&lt;style&gt;</code> thuộc phần <code class="bg-pink-50 text-pink-600 px-1.5 py-0.5 rounded font-semibold">&lt;head&gt;</code> của chính tệp HTML đó.
+                        </p>
+                        <div class="text-xs bg-pink-50 text-pink-700 p-2.5 rounded-xl font-medium">
+                            <i class="fa-solid fa-circle-info mr-1"></i> Áp dụng định dạng cho riêng trang HTML hiện tại.
+                        </div>
+                    </div>
+
+                    <!-- 2. CSS Ngoài (External CSS) -->
+                    <div id="card-method-external" class="method-card bg-white p-6 rounded-2xl shadow-sm border-2 border-blue-100 border-t-4 border-t-blue-500 cursor-pointer hover:-translate-y-1.5 transition-all relative group" onclick="showMethodDetail('external')">
+                        <div class="flex items-center justify-between mb-3">
+                            <span class="bg-blue-100 text-blue-700 text-xs font-bold px-3 py-1 rounded-full">Cách 2 (Khuyên dùng)</span>
+                            <i class="fa-regular fa-file-code text-2xl text-blue-500"></i>
+                        </div>
+                        <h4 class="font-bold text-gray-800 text-lg mb-2">CSS ngoài (External CSS)</h4>
+                        <p class="text-sm text-gray-600 leading-relaxed mb-4">
+                            Viết các mẫu định dạng trong một tệp <code class="bg-blue-50 text-blue-600 px-1.5 py-0.5 rounded font-semibold">.css</code> riêng biệt, sau đó kết nối vào trang HTML bằng thẻ <code class="bg-blue-50 text-blue-600 px-1.5 py-0.5 rounded font-semibold">&lt;link&gt;</code> hoặc lệnh <code class="bg-blue-50 text-blue-600 px-1.5 py-0.5 rounded font-semibold">@import</code>.
+                        </p>
+                        <div class="text-xs bg-blue-50 text-blue-700 p-2.5 rounded-xl font-medium">
+                            <i class="fa-solid fa-star mr-1"></i> Tách rời HTML & CSS, tái sử dụng cho nhiều trang web.
+                        </div>
+                    </div>
+
+                    <!-- 3. CSS Nội Tuyến (Inline CSS) -->
+                    <div id="card-method-inline" class="method-card bg-white p-6 rounded-2xl shadow-sm border-2 border-green-100 border-t-4 border-t-green-500 cursor-pointer hover:-translate-y-1.5 transition-all relative group" onclick="showMethodDetail('inline')">
+                        <div class="flex items-center justify-between mb-3">
+                            <span class="bg-green-100 text-green-700 text-xs font-bold px-3 py-1 rounded-full">Cách 3</span>
+                            <i class="fa-solid fa-tags text-2xl text-green-500"></i>
+                        </div>
+                        <h4 class="font-bold text-gray-800 text-lg mb-2">CSS nội tuyến (Inline CSS)</h4>
+                        <p class="text-sm text-gray-600 leading-relaxed mb-4">
+                            Khai báo trực tiếp các quy định định dạng vào bên trong thẻ mở của phần tử HTML thông qua thuộc tính <code class="bg-green-50 text-green-700 px-1.5 py-0.5 rounded font-semibold">style="..."</code>.
+                        </p>
+                        <div class="text-xs bg-green-50 text-green-700 p-2.5 rounded-xl font-medium">
+                            <i class="fa-solid fa-bolt mr-1"></i> Chỉ tác động lên duy nhất thẻ HTML được khai báo.
+                        </div>
+                    </div>
                 </div>
 
-                <!-- Inline -->
-                <div class="bg-white p-6 rounded-2xl shadow-sm border-t-4 border-green-500 cursor-pointer hover:-translate-y-2 transition-all relative group" onclick="showMethodDetail('inline')">
-                     <div class="absolute top-2 right-2 text-green-200 group-hover:text-green-500 transition"><i class="fa-solid fa-arrow-pointer"></i></div>
-                    <div class="text-4xl text-green-500 mb-4 text-center"><i class="fa-solid fa-tags"></i></div>
-                    <h4 class="font-bold text-center text-lg mb-2">CSS Nội Tuyến (Inline)</h4>
-                    <p class="text-sm text-gray-600 text-center">Viết trực tiếp vào thẻ HTML thông qua thuộc tính <code>style="..."</code>.</p>
-                     <div class="mt-4 text-xs bg-green-50 text-green-700 p-2 rounded text-center">Tốn thời gian, nhưng tải ưu tiên nhất</div>
-                </div>
-            </div>
+                <!-- Khu vực hiển thị chi tiết & mã nguồn minh họa -->
+                <div class="mt-8 grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
+                    <!-- Cột Giải thích & Đặc điểm từ nguồn -->
+                    <div class="lg:col-span-5 bg-gray-50 rounded-2xl p-6 border border-gray-200 flex flex-col justify-between">
+                        <div id="method-info-default" class="my-auto text-center py-6 text-gray-500">
+                            <div class="w-12 h-12 bg-white rounded-full shadow-sm flex items-center justify-center mx-auto mb-3 text-purple-500">
+                                <i class="fa-solid fa-hand-pointer animate-bounce"></i>
+                            </div>
+                            <p class="font-semibold text-gray-700">Chọn một phương thức ở trên</p>
+                            <p class="text-sm mt-1">Để xem hướng dẫn cách kết nối, ưu điểm và ví dụ cấu trúc chi tiết theo bài học.</p>
+                        </div>
 
-            <!-- Detail Display Area -->
-            <div class="mt-6 bg-gray-900 rounded-2xl p-6 text-gray-300 font-mono text-sm overflow-x-auto relative min-h-[250px]">
-                <div class="absolute top-0 right-0 bg-gray-800 text-gray-400 px-3 py-1 rounded-bl-lg rounded-tr-xl text-xs"><i class="fa-solid fa-desktop mr-1"></i> Code View</div>
-                
-                <div id="code-default" class="text-center mt-16 text-gray-500">
-                    <i class="fa-solid fa-hand-point-up text-3xl mb-2 animate-bounce"></i><br>
-                    Nhấp vào một phương thức ở trên để xem cách triển khai mã nguồn
-                </div>
+                        <!-- Chi tiết Internal -->
+                        <div id="method-info-internal" class="hidden space-y-4">
+                            <div class="flex items-center gap-2 text-pink-600 font-bold text-lg">
+                                <i class="fa-solid fa-file-invoice"></i>
+                                <span>Thiết lập CSS trong (Internal)</span>
+                            </div>
+                            <ul class="text-sm text-gray-700 space-y-2.5 list-disc pl-5 leading-relaxed">
+                                <li><b>Vị trí đặt:</b> Nằm trong cặp thẻ <code class="bg-white px-1.5 py-0.5 rounded border text-pink-600">&lt;style&gt;...&lt;/style&gt;</code> bên trong phần tử <code class="bg-white px-1.5 py-0.5 rounded border text-pink-600">&lt;head&gt;</code> của trang HTML.</li>
+                                <li><b>Phạm vi tác dụng:</b> Áp dụng cho tất cả các phần tử tương ứng với bộ chọn trên <b>cùng một trang web</b> đó.</li>
+                                <li><b>Khi nào dùng:</b> Phù hợp khi trang web có giao diện độc lập hoặc cần định dạng nhanh cho một tệp HTML duy nhất.</li>
+                            </ul>
+                        </div>
 
-                <div id="code-external" class="hidden whitespace-pre leading-relaxed">
-<span class="text-gray-500">&lt;!-- Trong tệp index.html --&gt;</span>
+                        <!-- Chi tiết External -->
+                        <div id="method-info-external" class="hidden space-y-4">
+                            <div class="flex items-center gap-2 text-blue-600 font-bold text-lg">
+                                <i class="fa-regular fa-file-code"></i>
+                                <span>Thiết lập CSS ngoài (External)</span>
+                            </div>
+                            <ul class="text-sm text-gray-700 space-y-2.5 list-disc pl-5 leading-relaxed">
+                                <li><b>Cách thực hiện:</b> Lưu toàn bộ mã định dạng vào một tệp văn bản riêng có phần mở rộng là <code class="bg-white px-1.5 py-0.5 rounded border text-blue-600">.css</code> (ví dụ: <code>styles.css</code>).</li>
+                                <li><b>2 cách kết nối vào HTML:</b>
+                                    <div class="mt-1.5 space-y-1.5 pl-1">
+                                        <div>1. Dùng thẻ <code class="bg-white px-1.5 py-0.5 rounded border text-blue-600">&lt;link rel="stylesheet" href="styles.css"&gt;</code> đặt trong phần <code class="bg-white px-1 rounded border">&lt;head&gt;</code>.</div>
+                                        <div>2. Dùng lệnh <code class="bg-white px-1.5 py-0.5 rounded border text-blue-600">@import "styles.css";</code> đặt ở đầu bên trong cặp thẻ <code class="bg-white px-1 rounded border">&lt;style&gt;</code>.</div>
+                                    </div>
+                                </li>
+                                <li><b>Ưu điểm nổi bật:</b> Tách rời hoàn toàn nội dung (HTML) và định dạng (CSS); dùng chung một tệp CSS cho nhiều trang web giúp đồng bộ và dễ bảo trì.</li>
+                            </ul>
+                        </div>
+
+                        <!-- Chi tiết Inline -->
+                        <div id="method-info-inline" class="hidden space-y-4">
+                            <div class="flex items-center gap-2 text-green-600 font-bold text-lg">
+                                <i class="fa-solid fa-tags"></i>
+                                <span>Thiết lập CSS nội tuyến (Inline)</span>
+                            </div>
+                            <ul class="text-sm text-gray-700 space-y-2.5 list-disc pl-5 leading-relaxed">
+                                <li><b>Cách thực hiện:</b> Sử dụng trực tiếp thuộc tính <code class="bg-white px-1.5 py-0.5 rounded border text-green-700">style="thuộc_tính: giá_trị;"</code> ngay bên trong thẻ mở của phần tử HTML cần định dạng.</li>
+                                <li><b>Phạm vi tác dụng:</b> Chỉ áp dụng cho duy nhất phần tử HTML chứa thuộc tính <code>style</code> đó.</li>
+                                <li><b>Hạn chế:</b> Làm trộn lẫn mã định dạng với nội dung HTML, không tái sử dụng được cho các phần tử khác và tốn thời gian chỉnh sửa nếu trang web lớn.</li>
+                            </ul>
+                        </div>
+                    </div>
+
+                    <!-- Cột Code View Minh Họa -->
+                    <div class="lg:col-span-7 bg-gray-900 rounded-2xl p-6 text-gray-300 font-mono text-sm overflow-x-auto relative min-h-[260px] flex flex-col justify-center shadow-inner">
+                        <div class="absolute top-0 right-0 bg-gray-800 text-gray-400 px-3 py-1 rounded-bl-lg rounded-tr-2xl text-xs font-sans">
+                            <i class="fa-solid fa-code mr-1"></i> Ví dụ minh họa
+                        </div>
+                        
+                        <div id="code-default" class="text-center text-gray-400 font-sans">
+                            <i class="fa-solid fa-laptop-code text-3xl mb-2 text-gray-500"></i><br>
+                            Khung hiển thị cấu trúc mã HTML & CSS tương ứng với từng cách thiết lập
+                        </div>
+
+                        <!-- Code Internal -->
+                        <div id="code-internal" class="hidden whitespace-pre leading-relaxed"><span class="text-gray-400">&lt;!DOCTYPE html&gt;</span>
+<span class="text-blue-400">&lt;html&gt;</span>
+<span class="text-blue-400">&lt;head&gt;</span>
+  <span class="text-gray-400">&lt;!-- Đặt mẫu CSS trong cặp thẻ &lt;style&gt; thuộc &lt;head&gt; --&gt;</span>
+  <span class="text-pink-400">&lt;style&gt;</span>
+    <span class="text-pink-400">h1</span> { <span class="text-blue-300">color</span>: <span class="text-yellow-300">red</span>; }
+    <span class="text-pink-400">p</span>  { <span class="text-blue-300">color</span>: <span class="text-yellow-300">blue</span>; <span class="text-blue-300">text-indent</span>: <span class="text-yellow-300">15px</span>; }
+  <span class="text-pink-400">&lt;/style&gt;</span>
+<span class="text-blue-400">&lt;/head&gt;</span>
+<span class="text-blue-400">&lt;body&gt;</span>
+  <span class="text-pink-400">&lt;h1&gt;</span>Tiêu đề trang web<span class="text-pink-400">&lt;/h1&gt;</span>
+  <span class="text-pink-400">&lt;p&gt;</span>Đoạn văn bản được áp dụng mẫu định dạng CSS trong.<span class="text-pink-400">&lt;/p&gt;</span>
+<span class="text-blue-400">&lt;/body&gt;</span>
+<span class="text-blue-400">&lt;/html&gt;</span></div>
+
+                        <!-- Code External -->
+                        <div id="code-external" class="hidden whitespace-pre leading-relaxed"><span class="text-gray-400">/* 1. Nội dung tệp định dạng riêng: styles.css */</span>
+<span class="text-pink-400">h1</span> { <span class="text-blue-300">color</span>: <span class="text-yellow-300">red</span>; }
+<span class="text-pink-400">p</span>  { <span class="text-blue-300">color</span>: <span class="text-yellow-300">blue</span>; <span class="text-blue-300">text-indent</span>: <span class="text-yellow-300">15px</span>; }
+
+<span class="text-gray-400">&lt;!-- 2. Kết nối vào tệp index.html (Cách A: dùng thẻ &lt;link&gt;) --&gt;</span>
 <span class="text-blue-400">&lt;head&gt;</span>
   <span class="text-pink-400">&lt;link</span> <span class="text-green-300">rel=</span><span class="text-yellow-300">"stylesheet"</span> <span class="text-green-300">href=</span><span class="text-yellow-300">"styles.css"</span><span class="text-pink-400">&gt;</span>
 <span class="text-blue-400">&lt;/head&gt;</span>
 
-<span class="text-gray-500">/* Trong tệp styles.css riêng biệt */</span>
-<span class="text-pink-400">h1</span> {
-  <span class="text-blue-300">color</span>: <span class="text-yellow-300">red</span>;
-}</div>
-
-                <div id="code-internal" class="hidden whitespace-pre leading-relaxed">
-<span class="text-gray-500">&lt;!-- Viết trực tiếp trong cặp thẻ head của HTML --&gt;</span>
+<span class="text-gray-400">&lt;!-- Hoặc Cách B: dùng lệnh @import bên trong thẻ &lt;style&gt; --&gt;</span>
 <span class="text-blue-400">&lt;head&gt;</span>
   <span class="text-pink-400">&lt;style&gt;</span>
-    <span class="text-pink-400">h1</span> {
-      <span class="text-blue-300">color</span>: <span class="text-yellow-300">red</span>;
-    }
-    <span class="text-pink-400">p</span> {
-      <span class="text-blue-300">text-indent</span>: <span class="text-yellow-300">15px</span>;
-    }
+    <span class="text-purple-400">@import</span> <span class="text-yellow-300">"styles.css"</span>;
   <span class="text-pink-400">&lt;/style&gt;</span>
 <span class="text-blue-400">&lt;/head&gt;</span></div>
 
-                <div id="code-inline" class="hidden whitespace-pre leading-relaxed">
-<span class="text-gray-500">&lt;!-- Viết trực tiếp vào từng thẻ HTML (Tốn thời gian nếu làm nhiều) --&gt;</span>
+                        <!-- Code Inline -->
+                        <div id="code-inline" class="hidden whitespace-pre leading-relaxed"><span class="text-gray-400">&lt;!-- Khai báo trực tiếp qua thuộc tính style của từng thẻ HTML --&gt;</span>
 <span class="text-blue-400">&lt;body&gt;</span>
-  <span class="text-pink-400">&lt;h1</span> <span class="text-green-300">style=</span><span class="text-yellow-300">"color: red;"</span><span class="text-pink-400">&gt;</span>Tiêu đề bài viết<span class="text-pink-400">&lt;/h1&gt;</span>
-  <span class="text-pink-400">&lt;p</span> <span class="text-green-300">style=</span><span class="text-yellow-300">"text-indent: 15px;"</span><span class="text-pink-400">&gt;</span>Nội dung đoạn văn...<span class="text-pink-400">&lt;/p&gt;</span>
+  <span class="text-pink-400">&lt;h1</span> <span class="text-green-300">style=</span><span class="text-yellow-300">"color: red;"</span><span class="text-pink-400">&gt;</span>
+    Tiêu đề được định dạng nội tuyến
+  <span class="text-pink-400">&lt;/h1&gt;</span>
+
+  <span class="text-pink-400">&lt;p</span> <span class="text-green-300">style=</span><span class="text-yellow-300">"color: blue; text-indent: 15px;"</span><span class="text-pink-400">&gt;</span>
+    Đoạn văn bản chỉ áp dụng định dạng cho riêng thẻ &lt;p&gt; này.
+  <span class="text-pink-400">&lt;/p&gt;</span>
 <span class="text-blue-400">&lt;/body&gt;</span></div>
+                    </div>
+                </div>
             </div>
         </section>
 
@@ -566,19 +666,30 @@
             h1Preview.style.border = `${bwVal}px ${bsVal} ${bcVal}`;
         }
 
-        // Method Detail Switcher Logic
+        // Method Detail Switcher Logic (Cách Sử Dụng CSS)
         function showMethodDetail(method) {
-            // Hide all code blocks
-            document.getElementById('code-default').classList.add('hidden');
-            document.getElementById('code-external').classList.add('hidden');
-            document.getElementById('code-internal').classList.add('hidden');
-            document.getElementById('code-inline').classList.add('hidden');
+            // Ẩn toàn bộ khung mã và khung mô tả chi tiết
+            ['default', 'external', 'internal', 'inline'].forEach(item => {
+                const codeEl = document.getElementById('code-' + item);
+                const infoEl = document.getElementById('method-info-' + item);
+                if (codeEl) codeEl.classList.add('hidden');
+                if (infoEl) infoEl.classList.add('hidden');
+            });
 
-            // Show target
-            document.getElementById('code-' + method).classList.remove('hidden');
+            // Hiển thị phương thức được chọn
+            const targetCode = document.getElementById('code-' + method);
+            const targetInfo = document.getElementById('method-info-' + method);
+            if (targetCode) targetCode.classList.remove('hidden');
+            if (targetInfo) targetInfo.classList.remove('hidden');
             
-            // Remove pulse from initial suggestion
-            document.querySelector('.pulse-border')?.classList.remove('pulse-border');
+            // Cập nhật trạng thái nổi bật cho thẻ được chọn
+            document.querySelectorAll('.method-card').forEach(card => {
+                card.classList.remove('ring-4', 'ring-purple-200', 'bg-purple-50/40', 'pulse-border');
+            });
+            const activeCard = document.getElementById('card-method-' + method);
+            if (activeCard) {
+                activeCard.classList.add('ring-4', 'ring-purple-200', 'bg-purple-50/40');
+            }
         }
 
         // Explanation Hover Logic
